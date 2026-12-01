@@ -276,6 +276,7 @@ export default function RootLayout({
       className={``}
     >
       <head>
+        <meta name="google-site-verification" content="fX5PfHwwZsolxbH0cKpHLC3atkPcW8il1WTjrFvtH0g" />
         <meta
           name="facebook-domain-verification"
           content="lw3tzfad0y9qx9ewmwgjnn390w6pg3"
