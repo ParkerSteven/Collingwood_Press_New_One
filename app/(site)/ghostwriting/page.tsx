@@ -1,5 +1,4 @@
 
-
 import { ghostwritingFAQs } from "@/lib/data";
 import WhoWeWriteFor from "@/components/ghostwriting/WhoWeWriteFor";
 import GhostwritingGenres from "@/components/ghostwriting/GhostwritingGenres";
@@ -13,18 +12,35 @@ import FinalCTA from "@/components/sections/FinalCTA";
 import Hero from "@/components/sections/Hero";
 
 export const metadata: Metadata = {
-    alternates: { canonical: 'https://www.thecollingwoodpress.com/ghostwriting/' },
+    alternates: {
+        canonical: "https://www.thecollingwoodpress.com/ghostwriting/",
+    },
     title:
         "Professional Ghostwriting Services | The Collingwood Press",
-
     description:
         "Turn your ideas into a book with professional ghostwriting services. Work with experienced writers, retain full rights, and keep your story confidential.",
 };
+
+// Ghostwriting FAQ Schema
+const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: ghostwritingFAQs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: {
+            "@type": "Answer",
+            text: answer,
+        },
+    })),
+};
+
 const defaultGuarantees = [
     "100% Confidential",
     "Professional Ghostwriters",
     "Full Copyright Ownership",
 ];
+
 const defaultTitle = (
     <>
         Professional <br />
@@ -38,8 +54,16 @@ const defaultTitle = (
 const defaultDescription = (
     <>
         <br />
-        <p className="relative bottom-6">Bring your book idea to life with professional ghostwriting services. Work with experienced writers who understand your vision, capture your voice, and help turn your ideas into a professionally written manuscript.<br />
-            <span className="text-white font-semibold text-base"> Your vision. Your voice. A professionally written manuscript.</span></p>
+        <p className="relative bottom-6">
+            Bring your book idea to life with professional ghostwriting
+            services. Work with experienced writers who understand your
+            vision, capture your voice, and help turn your ideas into a
+            professionally written manuscript.
+            <br />
+            <span className="text-white font-semibold text-base">
+                {" "}Your vision. Your voice. A professionally written manuscript.
+            </span>
+        </p>
     </>
 );
 
@@ -59,24 +83,29 @@ export default function Page() {
                     guarantees={defaultGuarantees}
                     showBadges={false}
                 />
+
                 <WhoWeWriteFor />
                 <GhostwritingGenres />
                 <GhostwritingProcess />
                 <GhostwritingDeliverables />
                 <HumanGhostwriting />
                 <GhostwritingPricing />
+
                 <FAQAccordion
                     items={ghostwritingFAQs}
                     eyebrow="Ghostwriting FAQ"
                     title={<>Frequently Asked Questions </>}
                     sectionId="editing-faq"
                 />
+
                 <FinalCTA
                     eyebrow="Start Your Book"
                     title={
                         <>
                             Ready to Hire a Ghostwriter{" "}
-                            <span className="block italic font-normal text-[#F08A82] sm:inline">for Your Book?</span>
+                            <span className="block italic font-normal text-[#F08A82] sm:inline">
+                                for Your Book?
+                            </span>
                         </>
                     }
                     description={
@@ -90,10 +119,21 @@ export default function Page() {
                         </>
                     }
                     buttonText="Get a Ghostwriting Quote"
-                    buttonHref="/contact-us/#manuscript-reviewave questions"
+                    buttonHref="/contact-us/#manuscript-review"
                 />
             </main>
-        </>
 
+            {/* Ghostwriting FAQ JSON-LD Schema */}
+            <script
+                id="ghostwriting-faq-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(faqSchema).replace(
+                        /</g,
+                        "\\u003c"
+                    ),
+                }}
+            />
+        </>
     );
 }

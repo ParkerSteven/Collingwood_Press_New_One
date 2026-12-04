@@ -122,7 +122,7 @@ export default function PublishingDistribution() {
                                                 {r.img && (
                                                     <Image
                                                         src={r.img}
-                                                        alt={isDuplicate ? "" : r.name}
+                                                        alt={isDuplicate ? "" : r.alt}
                                                         width={150}
                                                         height={42}
                                                         sizes="(max-width: 640px) 115px, (max-width: 1024px) 135px, 150px"

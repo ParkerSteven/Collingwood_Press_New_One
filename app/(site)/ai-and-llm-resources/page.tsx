@@ -100,7 +100,7 @@ const coreServices = [
         title: "Cover Design",
         description:
             "Custom cover design created to communicate the book's genre, positioning, and visual identity across print and digital formats.",
-        href: "/cover-design",
+        href: "/blogs/smart-ways-to-make-a-book-cover/",
     },
     {
         icon: Megaphone,

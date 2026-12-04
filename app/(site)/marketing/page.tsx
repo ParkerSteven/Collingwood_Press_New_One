@@ -9,10 +9,26 @@ import type { Metadata } from "next";
 import { marketingFAQs, marketingHeroProps } from "@/lib/marketingData";
 
 export const metadata: Metadata = {
-    alternates: { canonical: 'https://www.thecollingwoodpress.com/marketing/' },
+    alternates: {
+        canonical: "https://www.thecollingwoodpress.com/marketing/",
+    },
     title: "Book Marketing Services for Self Published Authors | The Collingwood Press",
     description:
         "Book marketing services built to sell more copies: Amazon Ads, BookTok, media PR, and launch campaigns. Get your custom marketing plan today.",
+};
+
+// Marketing FAQ Schema
+const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: marketingFAQs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: {
+            "@type": "Answer",
+            text: answer,
+        },
+    })),
 };
 
 export default function Page() {
@@ -21,6 +37,7 @@ export default function Page() {
             <main className="bg-white text-ink">
                 {/* Shared Hero - marketing props */}
                 <HeroSection {...marketingHeroProps} />
+
                 <MarketingServicesSection />
                 <MarketingProcessSection />
                 <AuthorBrandingSection />
@@ -35,7 +52,8 @@ export default function Page() {
                 />
 
                 {/* Shared CTA - marketing props */}
-                <FinalCTA eyebrow="Start Your Campaign"
+                <FinalCTA
+                    eyebrow="Start Your Campaign"
                     title={
                         <>
                             Your Book Needs Readers.{" "}
@@ -57,8 +75,21 @@ export default function Page() {
                         </>
                     }
                     buttonText="Get Your Custom Marketing Plan"
-                    buttonHref="/contact-us/#manuscript-reviewave questions" />
+                    buttonHref="/contact-us/#manuscript-review"
+                />
             </main>
+
+            {/* Marketing FAQ JSON-LD Schema */}
+            <script
+                id="marketing-faq-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(faqSchema).replace(
+                        /</g,
+                        "\\u003c"
+                    ),
+                }}
+            />
         </>
     );
 }

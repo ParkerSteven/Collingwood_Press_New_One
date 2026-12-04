@@ -4,19 +4,19 @@ import Container from "@/components/ui/Container";
 import AnimatedReveal from "@/components/ui/AnimatedReveal";
 import Image from "next/image";
 
-const platforms: { name: string; mark?: string }[] = [
-  { name: "Audible", mark: "/platform-icons/audible.svg" },
-  { name: "Amazon", mark: "/platform-icons/kindle-icon.png" },
-  { name: "Apple Books", mark: "/platform-icons/apple-icon.png" },
-  { name: "Google Play Books", mark: "/platform-icons/gplay-books.svg" },
-  { name: "Spotify", mark: "/platform-icons/spotify.svg" },
-  { name: "Kobo", mark: "/platform-icons/kobo-icon.png" },
-  { name: "Scribd", mark: "/platform-icons/scribd-icon.png" },
-  { name: "Barnes & Noble", mark: "/platform-icons/barnes-icon.png" },
-  { name: "OverDrive", mark: "/platform-icons/overdrive-icon.png" },
-  { name: "Hoopla", mark: "/platform-icons/hoopla-icon.png" },
-  { name: "Libro.fm" },
-  { name: "Storytel" },
+const platforms: { name: string; mark?: string; alt: string }[] = [
+  { name: "Audible", mark: "/platform-icons/audible.svg", alt: "Audible icon, an audiobook platform for Collingwood Press audiobooks" },
+  { name: "Amazon", mark: "/platform-icons/kindle-icon.png", alt: "Kindle icon, Amazon's ebook reading platform" },
+  { name: "Apple Books", mark: "/platform-icons/apple-icon.png", alt: "Apple Books icon, an ebook and audiobook store" },
+  { name: "Google Play Books", mark: "/platform-icons/gplay-books.svg", alt: "Google Play Books icon, an ebook and audiobook platform" },
+  { name: "Spotify", mark: "/platform-icons/spotify.svg", alt: "Spotify icon, a streaming platform that offers audiobooks" },
+  { name: "Kobo", mark: "/platform-icons/kobo-icon.png", alt: "Kobo icon, an ebook retailer for Collingwood Press titles" },
+  { name: "Scribd", mark: "/platform-icons/scribd-icon.png", alt: "Scribd icon, a subscription reading platform for ebooks and audiobooks" },
+  { name: "Barnes & Noble", mark: "/platform-icons/barnes-icon.png", alt: "Barnes & Noble icon, a national bookstore retailer" },
+  { name: "OverDrive", mark: "/platform-icons/overdrive-icon.png", alt: "OverDrive icon, a digital library platform for ebooks and audiobooks" },
+  { name: "Hoopla", mark: "/platform-icons/hoopla-icon.png", alt: "Hoopla icon, a library app for borrowing ebooks and audiobooks" },
+  { name: "Libro.fm", alt: "Libro.fm logo" },
+  { name: "Storytel", alt: "Storytel logo" },
 ];
 
 export default function AudiobookDistributionSection() {
@@ -94,7 +94,7 @@ export default function AudiobookDistributionSection() {
                             {r.mark ? (
                               <Image
                                 src={r.mark}
-                                alt=""
+                                alt={r.alt}
                                 aria-hidden="true"
                                 width={150}
                                 height={42}

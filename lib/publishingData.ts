@@ -145,19 +145,19 @@ export const milestoneIcons = [
     Rocket,
 ];
 
-export const retailers: { name: string; slug?: string; img: string; color: string }[] = [
-    { name: "Amazon", img: "/amazon.png", color: "FF9900" },
-    { name: "Barnes & Noble", img: "/b&n.svg", color: "00704A" },
-    { name: "Apple Books", img: "/applebook.webp", color: "000000" },
-    { name: "Google Play Books", img: "/google-play-books.png", color: "4285F4" },
-    { name: "Kobo", img: "/kobo.png", color: "F68B1E" },
+export const retailers: { name: string; slug?: string; img: string; color: string, alt: string }[] = [
+    { name: "Amazon", img: "/amazon.png", alt: "Amazon logo, an online retailer where Collingwood Press books are sold", color: "FF9900" },
+    { name: "Barnes & Noble", img: "/b&n.svg", alt: "Barnes & Noble logo, a national bookstore retailer for distribution", color: "00704A" },
+    { name: "Apple Books", img: "/applebook.webp", alt: "Apple Books logo, an ebook and audiobook store for The Collingwood Press titles", color: "000000" },
+    { name: "Google Play Books", img: "/google-play-books.png", alt: "Google Play Books logo, an ebook and audiobook platform for distribution", color: "4285F4" },
+    { name: "Kobo", img: "/kobo.png", alt: "Kobo logo, an ebook retailer where Collingwood Press books are distributed", color: "F68B1E" },
     // { name: "Goodreads", img: "/goodreads.svg", color: "553B08" },
-    { name: "Scribd", img: "/scribd.svg", color: "1E7B85" },
-    { name: "IngramSpark", img: "/ingramSpark.png", color: "1F3A2E" },
-    { name: "OverDrive", img: "/overdrive.svg", color: "0D65A6" },
-    { name: "Books-A-Million", img: "/bam.png", color: "C8102E" },
+    { name: "Scribd", img: "/scribd.svg", alt: "Scribd logo, a subscription reading platform for ebooks and audiobooks", color: "1E7B85" },
+    { name: "IngramSpark", img: "/ingramSpark.png", alt: "IngramSpark logo, a print and distribution service for independent authors", color: "1F3A2E" },
+    { name: "OverDrive", img: "/overdrive.svg", alt: " OverDrive logo, a digital library platform for ebooks and audiobooks", color: "0D65A6" },
+    { name: "Books-A-Million", img: "/bam.png", alt: "Books-A-Million logo, a bookstore chain that stocks The Collingwood Press books", color: "C8102E" },
     // { name: "Lulu", img: "/lulu.svg", color: "E63946" },
-    { name: "Smashwords", img: "/sw.png", color: "F5A623" },
+    { name: "Smashwords", img: "/sw.png", alt: "Smashwords logo, an ebook distribution platform for independent authors", color: "F5A623" },
 ];
 
 interface TechnicalSpec {

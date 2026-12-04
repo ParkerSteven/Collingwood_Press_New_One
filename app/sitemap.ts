@@ -23,8 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 1. Static Pages
     const staticRoutes = [
         { path: '', priority: 1.0 },
-        { path: '/about', priority: 0.8 },
-        { path: '/contact', priority: 0.8 },
+        { path: '/about-us', priority: 0.8 },
+        { path: '/contact-us', priority: 0.8 },
         { path: '/blogs', priority: 0.8 },
         { path: '/publishing', priority: 0.9 },
         { path: '/editing', priority: 0.9 },
