@@ -35,6 +35,7 @@ const faqSchema = {
     })),
 };
 
+
 const ghostwritingPageSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -45,10 +46,19 @@ const ghostwritingPageSchema = {
             name: "Professional Ghostwriting Services | The Collingwood Press",
             description:
                 "Turn your ideas into a book with professional ghostwriting services. Work with experienced writers, retain full rights, and keep your story confidential.",
-            isPartOf: { "@id": "https://www.thecollingwoodpress.com/#website" },
-            about: { "@id": "https://www.thecollingwoodpress.com/ghostwriting/#service" },
-            mainEntity: { "@id": "https://www.thecollingwoodpress.com/ghostwriting/#service" },
-            breadcrumb: { "@id": "https://www.thecollingwoodpress.com/ghostwriting/#breadcrumb" },
+            isPartOf: {
+                "@type": "WebSite",
+                "@id": "https://www.thecollingwoodpress.com/#website",
+            },
+            about: {
+                "@id": "https://www.thecollingwoodpress.com/ghostwriting/#service",
+            },
+            mainEntity: {
+                "@id": "https://www.thecollingwoodpress.com/ghostwriting/#service",
+            },
+            breadcrumb: {
+                "@id": "https://www.thecollingwoodpress.com/ghostwriting/#breadcrumb",
+            },
             inLanguage: "en-US",
         },
         {
@@ -73,12 +83,18 @@ const ghostwritingPageSchema = {
             "@type": "Service",
             "@id": "https://www.thecollingwoodpress.com/ghostwriting/#service",
             name: "Ghostwriting Services",
-            alternateName: ["Book Ghostwriting", "Professional Ghostwriting Services"],
+            alternateName: [
+                "Book Ghostwriting",
+                "Professional Ghostwriting Services",
+            ],
             serviceType: "Book Ghostwriting",
             url: "https://www.thecollingwoodpress.com/ghostwriting/",
             description:
                 "The Collingwood Press provides professional ghostwriting services that turn an author's ideas, life story, or expertise into a complete, publish-ready book written in their own voice. The process includes an author questionnaire, an interview call, recorded chapter-by-chapter conversations, a chapter outline, full manuscript writing, and revision rounds until the book sounds like the author. Ghostwriters cover self-help, business and finance, health and wellness, memoirs and biographies, thrillers and mysteries, and romance and contemporary fiction. Authors keep full credit, their name on the cover, and 100% of their royalties.",
-            provider: { "@id": "https://www.thecollingwoodpress.com/#organization" },
+            provider: {
+                "@type": "LocalBusiness",
+                "@id": "https://www.thecollingwoodpress.com/#organization",
+            },
             areaServed: {
                 "@type": "Country",
                 name: "United States",
@@ -139,6 +155,7 @@ const ghostwritingPageSchema = {
         },
     ],
 };
+
 
 const defaultGuarantees = [
     "100% Confidential",
