@@ -40,7 +40,7 @@ export const editorialTiers = [
         name: "Line Editing",
         tagline: "Stronger Prose and Author Voice",
         description:
-            "We refine flow, pacing, and word choice, cut repetition, and maintain consistent tone improving your writing while preserving your voice.",
+            "We refine flow, pacing, and word choice, cut repetition, and maintain consistent tone, improving your writing while preserving your voice.",
         focus: [
             "Sentence flow, rhythm, and pacing",
             "Word choice and repetition reduction",
@@ -66,7 +66,7 @@ export const editorialTiers = [
             "Detailed editorial letter and inline comments",
         ],
         bestFor:
-            "First drafts, and books where the story or argument isn't working yet.",
+            "First draft, and books where the story or argument isn't working yet.",
         startingPrice: "$0.05 per word",
         turnaround: "4 to 8 weeks",
         badge: "Structural Editing",

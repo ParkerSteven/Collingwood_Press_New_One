@@ -32,7 +32,7 @@ export default function ProductionStepsSection() {
               Every project follows the same production sequence.
               What the author provides is a finalized manuscript.
               What the author receives is a set of mastered,
-              distribution ready
+              distribution-ready
               audio files.
             </p>
 

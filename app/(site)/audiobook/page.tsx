@@ -191,11 +191,11 @@ export default function AudiobookPage() {
       <main className="bg-white text-ink">
         <Hero
           className="audiobook-hero-gradient border-white/10 text-white"
-          eyebrow="Studio Grade Audiobook Production"
+          eyebrow="Studio-Grade Audiobook Production"
           title={defaultTitle}
           highlightText="Services for Authors"
           description={defaultDescription}
-          firstButtonText="Get a Audiobook Quote"
+          firstButtonText="Get an Audiobook Quote"
           secondButtonText="Schedule a Consultation"
           guarantees={defaultGuarantees}
           showBadges={false}

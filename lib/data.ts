@@ -509,7 +509,7 @@ export const audiobookFAQs = [
   {
     question: "How much does audiobook production cost?",
     answer:
-      "Cost depends on the length of the manuscript, the narrator selected, and whether you choose professional narration or author narrated recording. We provide a custom quote after reviewing your manuscript. Pricing is per finished hour of audio, and a typical 60,000-word book produces approximately 7 to 8 hours of finished audio.",
+      "Cost depends on the length of the manuscript, the narrator selected, and whether you choose professional narration or author-narrated recording. We provide a custom quote after reviewing your manuscript. Pricing is per finished hour of audio, and a typical 60,000-word book produces approximately 7 to 8 hours of finished audio.",
   },
   {
     question: "How long does audiobook production take?",
@@ -524,13 +524,13 @@ export const audiobookFAQs = [
   {
     question: "Do you distribute to Audible and other platforms?",
     answer:
-      "Yes. We prepare distribution ready files for Audible, Apple Books, Spotify, Google Play, Kobo, Scribd, Barnes & Noble, OverDrive, and other platforms. We can handle the upload process for you or deliver the files for you to distribute independently.",
+      "Yes. We prepare distribution-ready files for Audible, Apple Books, Spotify, Google Play, Kobo, Scribd, Barnes & Noble, OverDrive, and other platforms. We can handle the upload process for you or deliver the files for you to distribute independently.",
   },
   {
     question:
-      "What's the difference between author narrated and professional narrator?",
+      "What's the difference between author-narrated and professional narrator?",
     answer:
-      "A professional narrator is a trained voice performer who records in a studio environment under a producer's direction. An author narrated audiobook uses your own voice, with guided recording support and the same post production and mastering. Professional narration is the standard choice for most genres. Author narration works well for memoirs and personal nonfiction where your voice is part of the book's identity.",
+      "A professional narrator is a trained voice performer who records in a studio environment under a producer's direction. An author-narrated audiobook uses your own voice, with guided recording support and the same post production and mastering. Professional narration is the standard choice for most genres. Author narration works well for memoirs and personal nonfiction where your voice is part of the book's identity.",
   },
   {
     question: "Can I produce an audiobook for an already published book?",

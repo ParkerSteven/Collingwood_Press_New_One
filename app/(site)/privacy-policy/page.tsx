@@ -366,7 +366,7 @@ export default function PrivacyPolicyPage() {
                     size={16}
                     className="text-[#E7665D]"
                   />
-                  +1 (683) 293-3144
+                  +1 (936) 223-3644
                 </a>
               </div>
 
