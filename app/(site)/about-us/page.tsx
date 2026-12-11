@@ -25,6 +25,55 @@ export const metadata = {
     },
 };
 
+
+const aboutPageSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "AboutPage",
+            "@id": "https://www.thecollingwoodpress.com/about-us/#webpage",
+            "url": "https://www.thecollingwoodpress.com/about-us/",
+            "name": "About Us | Book Publishing Company | The Collingwood Press",
+            "description": "Learn about The Collingwood Press, an independent book publishing company dedicated to helping authors through professional ghostwriting, editing, publishing, marketing, and audiobook production. Discover our author-focused approach, mission, values, publishing team, and industry affiliations.",
+            "isPartOf": {
+                "@type": "WebSite",
+                "@id": "https://www.thecollingwoodpress.com/#website"
+            },
+            "about": {
+                "@type": "LocalBusiness",
+                "@id": "https://www.thecollingwoodpress.com/#organization"
+            },
+            "mainEntity": {
+                "@type": "LocalBusiness",
+                "@id": "https://www.thecollingwoodpress.com/#organization"
+            },
+            "breadcrumb": {
+                "@id": "https://www.thecollingwoodpress.com/about-us/#breadcrumb"
+            },
+            "inLanguage": "en-US"
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.thecollingwoodpress.com/about-us/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://www.thecollingwoodpress.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "About Us",
+                    "item": "https://www.thecollingwoodpress.com/about-us/"
+                }
+            ]
+        }
+    ]
+};
+
+
 const coreValues = [
     {
         icon: BookOpen,
@@ -60,6 +109,16 @@ const defaultDescription = (
 export default function AboutUsPage() {
     return (
         <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aboutPageSchema).replace(
+                        /</g,
+                        "\\u003c"
+                    ),
+                }}
+            />
+
             <main className="bg-white text-ink">
                 <HeroSection
                     className="about-hero-gradient relative overflow-hidden paper-grain pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-white/10 text-white"
@@ -70,11 +129,17 @@ export default function AboutUsPage() {
                     button={false}
                     guarantees={[]}
                 />
+
                 <StatBar stats={AboutStats} />
+
                 <HeritageEthosSection />
+
                 <CoreValuesSection coreValues={coreValues} />
+
                 <MarketingServices />
+
                 <PartnersAffiliationsSection partners={partners} />
+
                 <AiResourcesSection aiPolicyData={aiPolicyData} />
             </main>
         </>

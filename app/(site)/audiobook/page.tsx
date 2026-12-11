@@ -170,7 +170,7 @@ const defaultDescription = (
     mastering and distribution. You provide the manuscript.
     <br />
     <span className="text-white text-base font-semibold">
-      Professional narration. Studio quality sound. Distribution ready audiobooks.
+      Professional narration. Studio quality sound. Distribution-ready audiobooks.
     </span>
   </>
 );
