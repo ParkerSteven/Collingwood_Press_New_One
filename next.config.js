@@ -33,6 +33,38 @@ const nextConfig = {
 
   async redirects() {
     return [
+      // Permanently redirect retired pages to the homepage, with or without a trailing slash.
+      {
+        source: '/events/edinburgh-international-book-festival',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/events/edinburgh-international-book-festival/',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/book-fairs',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/book-fairs/',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/home',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/home/',
+        destination: '/',
+        permanent: true,
+      },
+
       // 1. Redirect truncated blog slug
       {
         source: '/blogs/dont-judge-a-book-by-its-co',
