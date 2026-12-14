@@ -83,7 +83,7 @@ export async function generateMetadata({ searchParams }: BlogsPageProps): Promis
 }
 
 const POSTS_PER_PAGE = 12;
-const WP_POSTS_ENDPOINT = 'https://collingwoodblogs.hambonepublishers.com/wp-json/wp/v2/posts';
+const WP_POSTS_ENDPOINT = 'https://collingwoodblogs.hambonepublishers.com/';
 const WP_REQUEST_HEADERS = {
     Accept: 'application/json',
     'User-Agent': 'CollingwoodPressBlogFetcher/1.0',
@@ -150,7 +150,15 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                     const controller = new AbortController();
                     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-                    const fetchUrl = `${WP_POSTS_ENDPOINT}?${params.toString()}`;
+                    const url = new URL(WP_POSTS_ENDPOINT);
+
+                    url.searchParams.set('rest_route', '/wp/v2/posts');
+
+                    params.forEach((value, key) => {
+                        url.searchParams.set(key, value);
+                    });
+
+                    const fetchUrl = url.toString();
                     const res = await fetch(fetchUrl, {
                         headers: WP_REQUEST_HEADERS,
                         signal: controller.signal,
