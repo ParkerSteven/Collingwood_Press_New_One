@@ -328,15 +328,15 @@ export default function Footer() {
             &copy; 2026 | The Collingwood Press (Subsidiary of Hambone Publishers LLC) | All rights reserved
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-[0.78rem]">
-            <Link href="/privacy-policy" className="hover:text-[#F08A82] transition-colors">
+            <Link href="/privacy-policy/" className="hover:text-[#F08A82] transition-colors">
               Privacy Policy
             </Link>
             <span className="text-white/20">&bull;</span>
-            <Link href="/terms-and-conditions" className="hover:text-[#F08A82] transition-colors">
+            <Link href="/terms-and-conditions/" className="hover:text-[#F08A82] transition-colors">
               Terms &amp; Conditions
             </Link>
             <span className="text-white/20">&bull;</span>
-            <Link href="/privacy-choices" className="hover:text-[#F08A82] transition-colors">
+            <Link href="/privacy-choices/" className="hover:text-[#F08A82] transition-colors">
               Your Privacy Choices
             </Link>
           </div>
