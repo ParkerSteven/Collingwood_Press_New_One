@@ -15,21 +15,21 @@ const PopupForm = dynamic(() => import("@/components/forms/popupform"), {
 
 
 const servicesLinks = [
-  { label: "Ghostwriting", href: "/ghostwriting" },
-  { label: "Editing", href: "/editing" },
-  { label: "Publishing", href: "/publishing" },
-  { label: "Marketing", href: "/marketing" },
+  { label: "Ghostwriting", href: "/ghostwriting/" },
+  { label: "Editing", href: "/editing/" },
+  { label: "Publishing", href: "/publishing/" },
+  { label: "Marketing", href: "/marketing/" },
   // { label: "Book Fairs", href: "#" },
   // { label: "Cover Design", href: "#" },
   { label: "Audiobook", href: "/audiobook/" },
 ];
 
 const companyLinks = [
-  { label: "About Us", href: "/about-us" },
+  { label: "About Us", href: "/about-us/" },
   { label: "Our Team", href: "/#publishing-team" },
-  { label: "Contact", href: "/contact-us" },
-  { label: "Blog", href: "/blogs" },
-  { label: "AI & LLM Resources", href: "/ai-and-llm-resources" },
+  { label: "Contact", href: "/contact-us/" },
+  { label: "Blog", href: "/blogs/" },
+  { label: "AI & LLM Resources", href: "/ai-and-llm-resources/" },
 ];
 
 const authorLibraryLinks = [
@@ -45,7 +45,7 @@ export const socialLinks = [
   },
   {
     name: 'Facebook',
-    href: 'https://www.facebook.com/theCollingwoodpress',
+    href: 'https://www.facebook.com/theCollingwoodpress/',
     icon: (
       <svg className="w-6 h-6" fill="#1877F2" viewBox="0 0 24 24">
         <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8z" />
@@ -75,13 +75,13 @@ export const socialLinks = [
   },
   {
     name: 'TikTok',
-    href: 'https://www.tiktok.com/@thecollingwoodpress',
+    href: 'https://www.tiktok.com/@thecollingwoodpress/',
     img: tiktok
   },
 
   {
     name: 'YouTube',
-    href: 'https://www.youtube.com/@TheCollingwoodPress',
+    href: 'https://www.youtube.com/@TheCollingwoodPress/',
     icon: (
       <svg className="w-6 h-6" viewBox="0 0 24 24">
         <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
@@ -91,7 +91,7 @@ export const socialLinks = [
   },
   {
     name: 'X',
-    href: 'https://x.com/CollingwoodUS',
+    href: 'https://x.com/CollingwoodUS/',
     icon: (
       <svg className="w-6 h-6" viewBox="0 0 24 24">
         <rect width="24" height="24" rx="4" fill="#000000" />
@@ -101,7 +101,7 @@ export const socialLinks = [
   },
   {
     name: 'Mastodon',
-    href: 'https://mastodon.social/@Collingwoodpress',
+    href: 'https://mastodon.social/@Collingwoodpress/',
     icon: (
       <svg className="w-6 h-6" viewBox="0 0 24 24">
         <path fill="#6364FF" d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.697 1.496 2.512.793 5.313.25 7.48.01 10.05.01 12.392c0 2.222.02 4.542.427 6.643.504 2.61 2.923 4.887 5.645 5.16 2.855.287 5.76.227 8.528-.432 0 0 .195-.045.297-.087v-2.368c-.015.005-.183.045-.297.069-1.99.414-4.086.327-6.04-.153-.787-.193-.974-.757-.998-1.383 0-.022.002-.045.002-.068.756.2 1.528.342 2.308.423 1.096.115 2.193.12 3.284.015 2.456-.237 4.79-1.25 5.922-2.73.917-1.2 1.442-2.925 1.547-5.068.04-1.04.05-2.35.05-3.673 0-1.34-.01-2.484-.047-3.41z" />
