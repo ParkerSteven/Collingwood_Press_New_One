@@ -14,6 +14,11 @@ const redirects: Record<string, string> = {
   "/AUDIOBOOK": "/audiobook/",
   "/ABOUT-US": "/about-us/",
   "/CONTACT-US": "/contact-us/",
+  "/BLOGS": "/blogs/",
+  "/AI-AND-LLM-RESOURCES": "/ai-and-llm-resources/",
+  "/PRIVACY-POLICY": "/privacy-policy/",
+  "/TERMS-AND-CONDITIONS": "/terms-and-conditions/",
+  "/PRIVACY-CHOICES": "/privacy-choices/"
 };
 
 export function middleware(request: NextRequest) {
