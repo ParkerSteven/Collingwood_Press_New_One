@@ -1,38 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 const redirects: Record<string, string> = {
-    '/cover-design': '/blogs/smart-ways-to-make-a-book-cover/',
-    '/blogs/dont-judge-a-book-by-its-cover/ver':
-        '/blogs/dont-judge-a-book-by-its-cover/',
+  // Existing redirects
+  "/cover-design": "/blogs/smart-ways-to-make-a-book-cover/",
+  "/blogs/dont-judge-a-book-by-its-cover/ver":
+    "/blogs/dont-judge-a-book-by-its-cover/",
+
+  // Uppercase to lowercase redirects
+  "/GHOSTWRITING": "/ghostwriting/",
+  "/EDITING": "/editing/",
+  "/PUBLISHING": "/publishing/",
+  "/MARKETING": "/marketing/",
+  "/AUDIOBOOK": "/audiobook/",
+  "/ABOUT-US": "/about-us/",
+  "/CONTACT-US": "/contact-us/",
 };
 
 export function middleware(request: NextRequest) {
-    const pathname = request.nextUrl.pathname;
-    const normalizedPathname = pathname.replace(/\/+$/, '') || '/';
-    const destination = redirects[normalizedPathname];
+  const pathname = request.nextUrl.pathname;
+  const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
+  const destination = redirects[normalizedPathname];
 
-    if (destination) {
-        const url = new URL(destination, request.url);
-        url.search = request.nextUrl.search;
+  // Handle predefined redirects
+  if (destination) {
+    const url = new URL(destination, request.url);
+    url.search = request.nextUrl.search;
 
-        return NextResponse.redirect(url, 301);
-    }
+    return NextResponse.redirect(url, 301);
+  }
 
-    if (
-        pathname !== '/' &&
-        !pathname.endsWith('/') &&
-        !pathname.startsWith('/_next/') &&
-        !/\/[^/]+\.[^/]+$/.test(pathname)
-    ) {
-        const url = new URL(`${pathname}/`, request.url);
-        url.search = request.nextUrl.search;
+  // Handle trailing slash redirects
+  if (
+    pathname !== "/" &&
+    !pathname.endsWith("/") &&
+    !pathname.startsWith("/_next/") &&
+    !/\/[^/]+\.[^/]+$/.test(pathname)
+  ) {
+    const url = new URL(`${pathname}/`, request.url);
+    url.search = request.nextUrl.search;
 
-        return NextResponse.redirect(url, 308);
-    }
+    return NextResponse.redirect(url, 301);
+  }
 
-    return NextResponse.next();
+  return NextResponse.next();
 }
 
 export const config = {
-    matcher: ['/:path*'],
+  matcher: ["/:path*"],
 };

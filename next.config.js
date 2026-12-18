@@ -7,115 +7,117 @@ const nextConfig = {
   compress: true,
 
   experimental: {
-    optimizePackageImports: ['lucide-react'],
+    optimizePackageImports: ["lucide-react"],
   },
 
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
       {
-        protocol: 'https',
-        hostname: 'seal-austin.bbb.org',
+        protocol: "https",
+        hostname: "seal-austin.bbb.org",
       },
       {
-        protocol: 'https',
-        hostname: 'collingwoodblogs.hambonepublishers.com',
+        protocol: "https",
+        hostname: "collingwoodblogs.hambonepublishers.com",
       },
       {
-        protocol: 'https',
-        hostname: 'secure.gravatar.com',
+        protocol: "https",
+        hostname: "secure.gravatar.com",
       },
     ],
   },
 
   async redirects() {
     return [
-      // Permanently redirect retired pages to the homepage, with or without a trailing slash.
+      // Redirect retired pages to the homepage
       {
-        source: '/events/edinburgh-international-book-festival',
-        destination: '/',
-        permanent: true,
+        source: "/events/edinburgh-international-book-festival",
+        destination: "/",
+        statusCode: 301,
       },
       {
-        source: '/events/edinburgh-international-book-festival/',
-        destination: '/',
-        permanent: true,
+        source: "/events/edinburgh-international-book-festival/",
+        destination: "/",
+        statusCode: 301,
       },
       {
-        source: '/book-fairs',
-        destination: '/',
-        permanent: true,
+        source: "/book-fairs",
+        destination: "/",
+        statusCode: 301,
       },
       {
-        source: '/book-fairs/',
-        destination: '/',
-        permanent: true,
+        source: "/book-fairs/",
+        destination: "/",
+        statusCode: 301,
       },
       {
-        source: '/home',
-        destination: '/',
-        permanent: true,
+        source: "/home",
+        destination: "/",
+        statusCode: 301,
       },
       {
-        source: '/home/',
-        destination: '/',
-        permanent: true,
+        source: "/home/",
+        destination: "/",
+        statusCode: 301,
       },
 
       // 1. Redirect truncated blog slug
       {
-        source: '/blogs/dont-judge-a-book-by-its-co',
-        destination: '/blogs/dont-judge-a-book-by-its-cover/',
-        permanent: true,
+        source: "/blogs/dont-judge-a-book-by-its-co",
+        destination: "/blogs/dont-judge-a-book-by-its-cover/",
+        statusCode: 301,
       },
       {
-        source: '/blog/dont-judge-a-book-by-its-co',
-        destination: '/blogs/dont-judge-a-book-by-its-cover/',
-        permanent: true,
+        source: "/blog/dont-judge-a-book-by-its-co",
+        destination: "/blogs/dont-judge-a-book-by-its-cover/",
+        statusCode: 301,
       },
 
       // 2. Redirect outdated long blog slug
       {
-        source: '/blogs/how-professional-book-edits-transforms-rough-drafts-into-bestsellers',
-        destination: '/blogs/book-edits-turn-drafts-into-bestsellers/',
-        permanent: true,
+        source:
+          "/blogs/how-professional-book-edits-transforms-rough-drafts-into-bestsellers",
+        destination: "/blogs/book-edits-turn-drafts-into-bestsellers/",
+        statusCode: 301,
       },
       {
-        source: '/blog/how-professional-book-edits-transforms-rough-drafts-into-bestsellers',
-        destination: '/blogs/book-edits-turn-drafts-into-bestsellers/',
-        permanent: true,
+        source:
+          "/blog/how-professional-book-edits-transforms-rough-drafts-into-bestsellers",
+        destination: "/blogs/book-edits-turn-drafts-into-bestsellers/",
+        statusCode: 301,
       },
 
       // 3. Redirect outdated audiobook service routes
       {
-        source: '/audiobook-services',
-        destination: '/audiobook/',
-        permanent: true,
+        source: "/audiobook-services",
+        destination: "/audiobook/",
+        statusCode: 301,
       },
       {
-        source: '/blogs/audiobook-services',
-        destination: '/audiobook/',
-        permanent: true,
+        source: "/blogs/audiobook-services",
+        destination: "/audiobook/",
+        statusCode: 301,
       },
       {
-        source: '/blog/audiobook-services',
-        destination: '/audiobook/',
-        permanent: true,
+        source: "/blog/audiobook-services",
+        destination: "/audiobook/",
+        statusCode: 301,
       },
 
       // 4. Existing generic blog redirects
       {
-        source: '/blog',
-        destination: '/blogs/',
-        permanent: true,
+        source: "/blog",
+        destination: "/blogs/",
+        statusCode: 301,
       },
       {
-        source: '/blog/:slug*',
-        destination: '/blogs/:slug*',
-        permanent: true,
+        source: "/blog/:slug*",
+        destination: "/blogs/:slug*/",
+        statusCode: 301,
       },
     ];
   },
