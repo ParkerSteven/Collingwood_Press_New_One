@@ -64,6 +64,16 @@ const nextConfig = {
         destination: "/",
         statusCode: 301,
       },
+      {
+        source: "/about",
+        destination: "/about-us/",
+        statusCode: 301,
+      },
+      {
+        source: "/contact",
+        destination: "/contact-us/",
+        statusCode: 301,
+      },
 
       // 1. Redirect truncated blog slug
       {
