@@ -1,11 +1,7 @@
 
 import type { MetadataRoute } from 'next';
 
-interface BlogPost {
-    slug: string;
-    modified?: string;
-    date: string;
-}
+import { approvedPosts } from '@/lib/approved-blog';
 
 const siteUrl = 'https://www.thecollingwoodpress.com';
 
@@ -44,54 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority,
         }));
 
-    // 2. Dynamic WordPress Blog Posts
-    const blogPosts: MetadataRoute.Sitemap = [];
-
-    try {
-        const apiUrl =
-            'https://collingwoodblogs.hambonepublishers.com/wp-json/wp/v2/posts';
-
-        let page = 1;
-
-        while (true) {
-            const res = await fetch(
-                `${apiUrl}?per_page=100&page=${page}&_fields=slug,modified,date`,
-                {
-                    next: { revalidate: 60 },
-                }
-            );
-
-            if (!res.ok) {
-                console.error('Sitemap fetch failed:', res.status);
-                break;
-            }
-
-            const posts: BlogPost[] = await res.json();
-
-            for (const post of posts) {
-                if (!post.slug) continue;
-
-                const modifiedDate = new Date(
-                    post.modified || post.date
-                );
-
-                blogPosts.push({
-                    url: withTrailingSlash(`/blogs/${post.slug}`),
-                    lastModified: Number.isNaN(modifiedDate.getTime())
-                        ? now
-                        : modifiedDate,
-                    changeFrequency: 'weekly',
-                    priority: 0.7,
-                });
-            }
-
-            if (posts.length < 100) break;
-
-            page++;
-        }
-    } catch (error) {
-        console.error('Sitemap fetch error:', error);
-    }
+    const blogPosts: MetadataRoute.Sitemap = approvedPosts.map(post => ({
+        url: withTrailingSlash('/blogs/' + post.slug),
+        lastModified: new Date(post.modified || post.date),
+        changeFrequency: 'weekly',
+        priority: 0.7,
+    }));
 
     return [...staticPages, ...blogPosts];
 }

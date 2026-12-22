@@ -18,7 +18,7 @@ import Button from '@/components/ui/Button';
 import BlogArticleActions from '@/components/sections/BlogArticleSections';
 import Image from 'next/image';
 
-export const revalidate = 60;
+import { approvedPosts } from '@/lib/approved-blog';
 
 type WordPressTerm = {
     id?: number;
@@ -64,65 +64,9 @@ type BlogSlugPageProps = {
     params: { slug: string } | Promise<{ slug: string }>;
 };
 
-const WP_POSTS_ENDPOINT = 'https://collingwoodblogs.hambonepublishers.com/wp-json/wp/v2/posts';
-const WP_REQUEST_HEADERS = {
-    Accept: 'application/json',
-    'User-Agent': 'CollingwoodPressBlogFetcher/1.0',
-};
-
-async function fetchPostBySlug(slug: string): Promise<WordPressPost | null> {
-    const params = new URLSearchParams({
-        slug,
-        _embed: '1',
-    });
-
-    const MAX_RETRIES = 3;
-    const TIMEOUT_MS = 10000;
-    const RETRYABLE = [429, 403, 502, 503, 504, 522, 524];
-
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-            const fetchUrl = `${WP_POSTS_ENDPOINT}?${params.toString()}`;
-
-            const res = await fetch(fetchUrl, {
-                headers: WP_REQUEST_HEADERS,
-                signal: controller.signal,
-                next: { revalidate: 60 },
-            });
-
-            clearTimeout(timeoutId);
-
-            if ((res.status >= 500 || RETRYABLE.includes(res.status)) && attempt < MAX_RETRIES) {
-                await new Promise((r) => setTimeout(r, 500 * attempt));
-                continue;
-            }
-
-            if (!res.ok) {
-                return null;
-            }
-
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-                return data[0] as WordPressPost;
-            }
-
-            return null;
-        } catch (err) {
-            if (attempt < MAX_RETRIES) {
-                await new Promise((r) => setTimeout(r, 500 * attempt));
-                continue;
-            }
-            console.error('Failed to fetch WordPress post:', err);
-            return null;
-        }
-    }
-
-    return null;
+function fetchPostBySlug(slug: string): WordPressPost | null {
+    return approvedPosts.find(post => post.slug === slug) ?? null;
 }
-
-
 
 function formatBlogHtml(html: string): string {
     // Find standalone TL;DR heading or paragraph.
@@ -141,24 +85,8 @@ function formatBlogHtml(html: string): string {
 
 
 
-async function fetchRecentPosts(excludeSlug: string): Promise<WordPressPost[]> {
-    try {
-        const params = new URLSearchParams({
-            per_page: '4',
-            _embed: '1',
-        });
-        const res = await fetch(`${WP_POSTS_ENDPOINT}?${params.toString()}`, {
-            headers: WP_REQUEST_HEADERS,
-            next: { revalidate: 120 },
-        });
-
-        if (!res.ok) return [];
-        const posts = (await res.json()) as WordPressPost[];
-        if (!Array.isArray(posts)) return [];
-        return posts.filter((p) => p.slug !== excludeSlug).slice(0, 3);
-    } catch {
-        return [];
-    }
+function fetchRecentPosts(excludeSlug: string): WordPressPost[] {
+    return approvedPosts.filter(p => p.slug !== excludeSlug).slice(0, 3);
 }
 
 const plainText = (html = ''): string =>
@@ -188,7 +116,7 @@ const getImageUrl = (post: WordPressPost): string => {
 // Generate dynamic SEO metadata from WordPress, prioritizing Yoast SEO fields.
 export async function generateMetadata({ params }: BlogSlugPageProps): Promise<Metadata> {
     const { slug } = await params;
-    const post = await fetchPostBySlug(slug);
+    const post = fetchPostBySlug(slug);
 
     if (!post) {
         return { title: 'Post Not Found | The Collingwood Press' };
@@ -226,13 +154,13 @@ export async function generateMetadata({ params }: BlogSlugPageProps): Promise<M
 
 export default async function BlogPostPage({ params }: BlogSlugPageProps) {
     const resolvedParams = await Promise.resolve(params);
-    const post = await fetchPostBySlug(resolvedParams.slug);
+    const post = fetchPostBySlug(resolvedParams.slug);
 
     if (!post) {
         notFound();
     }
 
-    const recentPosts = await fetchRecentPosts(post.slug);
+    const recentPosts = fetchRecentPosts(post.slug);
     const title = plainText(post.title.rendered);
     const formattedDate = formatDate(post.date);
     const readTimeMinutes = getReadingTime(post.content.rendered);
@@ -322,7 +250,7 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
             {/* JSON-LD for Search Engines */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
             />
             <main className="min-h-screen bg-[#faf8f5] text-[#181511]">
                 {/* Scoped rules for the HTML coming from WordPress */}
