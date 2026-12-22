@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import UtilityBar from "@/components/layout/UtilityBar";
-import { Poppins, Cormorant_Garamond } from "next/font/google";
+import { Poppins } from "next/font/google";
+
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 
 // Fonts
 const poppins = Poppins({
@@ -12,22 +15,13 @@ const poppins = Poppins({
     weight: ["400", "500", "600", "700"],
 });
 
-const cormorant = Cormorant_Garamond({
-    subsets: ["latin"],
-    variable: "--font-serif",
-    display: "swap",
-    weight: ["400", "600", "700"],
-    style: ["normal", "italic"],
-});
-
-
 export default function SiteLayout({
     children,
 }: {
     children: ReactNode;
 }) {
     return (
-        <div className={`${poppins.variable} ${cormorant.variable} font-sans min-h-screen`}>
+        <div className={`${poppins.variable} font-sans min-h-screen`}>
             <UtilityBar />
             <Header />
             <div style={{ margin: 0, padding: 0 }}>

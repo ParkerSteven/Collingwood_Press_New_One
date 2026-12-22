@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CalendarDays, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { decodeHTMLEntities } from '@/lib/util';
 import HeroSection from '@/components/sections/HeroSection';
-import HomeBlogs from '@/components/sections/HomeBlogs';
+import { approvedPosts } from '@/lib/approved-blog';
 
 type BlogSearchParams = {
     page?: string | string[];
@@ -33,12 +33,6 @@ type WordPressPost = {
         'wp:term'?: WordPressTerm[][];
     };
 };
-
-type PostsPageResult =
-    | { ok: true; posts: WordPressPost[]; totalPages: number }
-    | { ok: false; status: number; isInvalidPageNumber?: boolean; totalPages?: number };
-
-export const revalidate = 60;
 
 /**
  * Safely parses and validates the `page` query parameter.
@@ -83,12 +77,6 @@ export async function generateMetadata({ searchParams }: BlogsPageProps): Promis
 }
 
 const POSTS_PER_PAGE = 12;
-const WP_POSTS_ENDPOINT = 'https://collingwoodblogs.hambonepublishers.com/';
-const WP_REQUEST_HEADERS = {
-    Accept: 'application/json',
-    'User-Agent': 'CollingwoodPressBlogFetcher/1.0',
-};
-
 function buildBlogPageHref(page: number): string {
     if (page <= 1) {
         return '/blogs/';
@@ -127,148 +115,10 @@ function getVisiblePages(currentPage: number, totalPages: number): (number | 'el
 export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     let currentPage = await parseCurrentPage(searchParams);
 
-    let posts: WordPressPost[] = [];
-    let totalPages = 1;
-    let fetchError = false;
-
-    try {
-        const fetchPostsPage = async (page: number): Promise<PostsPageResult> => {
-            const params = new URLSearchParams({
-                _embed: "1",
-                page: String(page),
-                per_page: String(POSTS_PER_PAGE),
-                orderby: "date",
-                order: "desc",
-            });
-
-            const MAX_RETRIES = 3;
-            const TIMEOUT_MS = 10000;
-            const RETRYABLE = [429, 403, 502, 503, 504, 522, 524];
-
-            for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-                    const url = new URL(WP_POSTS_ENDPOINT);
-
-                    url.searchParams.set('rest_route', '/wp/v2/posts');
-
-                    params.forEach((value, key) => {
-                        url.searchParams.set(key, value);
-                    });
-
-                    const fetchUrl = url.toString();
-                    const res = await fetch(fetchUrl, {
-                        headers: WP_REQUEST_HEADERS,
-                        signal: controller.signal,
-                        next: { revalidate: 60 },
-                    });
-
-                    clearTimeout(timeoutId);
-
-                    // Retry on transient server errors
-                    if ((res.status >= 500 || RETRYABLE.includes(res.status)) && attempt < MAX_RETRIES) {
-                        console.warn(`WP API returned ${res.status} on attempt ${attempt}, retrying...`);
-                        await new Promise((r) => setTimeout(r, 500 * attempt));
-                        continue;
-                    }
-
-                    if (!res.ok) {
-                        const body = await res.text();
-                        let isInvalidPage = false;
-                        try {
-                            const parsed = JSON.parse(body);
-                            if (parsed?.code === 'rest_post_invalid_page_number') {
-                                isInvalidPage = true;
-                            }
-                        } catch {
-                            // not JSON
-                        }
-
-                        const totalPagesHeader = res.headers.get('X-WP-TotalPages');
-                        const headerTotal = Number.parseInt(totalPagesHeader || '1', 10) || 1;
-
-                        if (isInvalidPage) {
-                            return {
-                                ok: false,
-                                status: res.status,
-                                isInvalidPageNumber: true,
-                                totalPages: headerTotal,
-                            };
-                        }
-
-                        console.error('WordPress API failed:', {
-                            status: res.status,
-                            url: fetchUrl,
-                            response: body.slice(0, 500),
-                        });
-
-                        return { ok: false, status: res.status, totalPages: headerTotal };
-                    }
-
-                    const contentType = res.headers.get('content-type') || '';
-
-                    if (!contentType.toLowerCase().includes('application/json')) {
-                        const responseBody = await res.text();
-
-                        console.error('WORDPRESS API INVALID RESPONSE', {
-                            status: res.status,
-                            contentType,
-                            url: fetchUrl,
-                            bodyPreview: responseBody.slice(0, 500),
-                        });
-
-                        if (attempt < MAX_RETRIES) {
-                            await new Promise((r) => setTimeout(r, 1000 * attempt));
-                            continue;
-                        }
-
-                        return { ok: false, status: res.status };
-                    }
-
-                    const totalPagesHeader = res.headers.get('X-WP-TotalPages');
-                    const parsedPosts = await res.json();
-
-                    return {
-                        ok: true,
-                        posts: Array.isArray(parsedPosts) ? (parsedPosts as WordPressPost[]) : [],
-                        totalPages: Number.parseInt(totalPagesHeader || '1', 10) || 1,
-                    };
-                } catch (retryError) {
-                    if (attempt < MAX_RETRIES) {
-                        console.warn(
-                            `WP API fetch error on attempt ${attempt}: ${retryError instanceof Error ? retryError.message : String(retryError)
-                            }, retrying...`
-                        );
-                        await new Promise((r) => setTimeout(r, 500 * attempt));
-                        continue;
-                    }
-                    throw retryError;
-                }
-            }
-            return { ok: false, status: 0 };
-        };
-
-        let response = await fetchPostsPage(currentPage);
-
-        // If the requested page exceeds total available pages, gracefully fall back to page 1
-        if (!response.ok && response.isInvalidPageNumber && currentPage > 1) {
-            currentPage = 1;
-            response = await fetchPostsPage(1);
-        }
-
-        if (response.ok) {
-            posts = response.posts;
-            totalPages = response.totalPages;
-            currentPage = Math.min(currentPage, totalPages);
-        } else {
-            fetchError = true;
-        }
-    } catch (error) {
-        console.error('Failed to fetch WP API after all retries:', error);
-        fetchError = true;
-    }
+    const totalPages = Math.max(1, Math.ceil(approvedPosts.length / POSTS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = 1;
+    const start = (currentPage - 1) * POSTS_PER_PAGE;
+    const posts: WordPressPost[] = approvedPosts.slice(start, start + POSTS_PER_PAGE);
 
     const formatDate = (dateString: string): string => {
         const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -329,11 +179,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                         </div>
                     </div>
 
-                    {fetchError && (
-                        <HomeBlogs show={true} headings={true} />
-                    )}
-
-                    {!fetchError && posts.length === 0 && (
+                    {posts.length === 0 && (
                         <div className="rounded-lg border border-[#e8e0dc] bg-white px-8 py-20 text-center">
                             <BookOpen className="mx-auto h-8 w-8 text-[#e76860]" />
                             <h3 className="mt-5 font-serif text-2xl font-bold">No articles found</h3>
@@ -343,7 +189,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
 
                     {/* ALL BLOG POSTS - LATEST FIRST */}
-                    {!fetchError && sortedPosts.length > 0 && (
+                    {sortedPosts.length > 0 && (
                         <div
                             className="
       grid grid-cols-1
@@ -467,7 +313,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                         </div>
                     )}
 
-                    {!fetchError && posts.length > 0 && totalPages > 1 && (
+                    {posts.length > 0 && totalPages > 1 && (
                         <nav aria-label="Blog pagination" className="mt-14 flex flex-wrap items-center justify-center gap-2">
                             {/* Previous Page Button */}
                             <Link
