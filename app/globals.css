@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 html {
+    --font-serif: "Cormorant Garamond Variable";
     scroll-behavior: smooth;
     color-scheme: light;
 }
