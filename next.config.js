@@ -1,3 +1,4 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -127,8 +128,26 @@ const nextConfig = {
         destination: "/audiobook/",
         statusCode: 301,
       },
-
-      // 4. Existing generic blog redirects
+      {
+        source: "/blogs/the-wrong-edition-of-the-book-hurts-sales",
+        destination: "/blogs/10-book-edition-mistakes-authors-must-avoid/",
+        statusCode: 301,
+      },
+       {
+        source: "/blogs/the-wrong-edition-of-the-book-hurts-sales/",
+        destination: "/blogs/10-book-edition-mistakes-authors-must-avoid/",
+        statusCode: 301,
+      },
+      {
+        source: "/blogs/book-cover-design-errors",
+        destination: "/blogs/book-cover-design-mistakes/",
+        statusCode: 301,
+      },
+      {
+        source: "/blogs/book-cover-design-errors/",
+        destination: "/blogs/book-cover-design-mistakes/",
+        statusCode: 301,
+      },
       {
         source: "/blog",
         destination: "/blogs/",
