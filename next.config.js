@@ -45,12 +45,12 @@ const nextConfig = {
         statusCode: 301,
       },
       {
-        source: "/events/events/jaipur-literature-festival/",
+        source: "/events/jaipur-literature-festival/",
         destination: "/",
         statusCode: 301,
       },
       {
-        source: "/events/events/jaipur-literature-festival",
+        source: "/events/jaipur-literature-festival",
         destination: "/",
         statusCode: 301,
       },
