@@ -18,74 +18,18 @@ import Button from '@/components/ui/Button';
 import BlogArticleActions from '@/components/sections/BlogArticleSections';
 import Image from 'next/image';
 
-import { approvedPosts } from '@/lib/approved-blog';
-
-type WordPressTerm = {
-    id?: number;
-    name?: string;
-    slug?: string;
-};
-
-type WordPressAuthor = {
-    id?: number;
-    name?: string;
-    description?: string;
-    avatar_urls?: Record<string, string>;
-};
-
-type WordPressPost = {
-    id: number;
-    slug: string;
-    date: string;
-    modified?: string;
-    yoast_head_json?: {
-        title?: string;
-        description?: string;
-        og_title?: string;
-        og_description?: string;
-        og_image?: Array<{ url?: string }>;
-        twitter_title?: string;
-        twitter_description?: string;
-    };
-    title: { rendered: string };
-    excerpt: { rendered: string };
-    content: { rendered: string };
-    _embedded?: {
-        author?: WordPressAuthor[];
-        'wp:featuredmedia'?: Array<{
-            source_url?: string;
-            alt_text?: string;
-        }>;
-        'wp:term'?: WordPressTerm[][];
-    };
-};
+import { approvedPosts, type ApprovedPost } from '@/lib/approved-blog';
+import { formatBlogHtml, reconcileBlogFaqs } from '@/lib/blog-faq';
 
 type BlogSlugPageProps = {
     params: { slug: string } | Promise<{ slug: string }>;
 };
 
-function fetchPostBySlug(slug: string): WordPressPost | null {
+function fetchPostBySlug(slug: string): ApprovedPost | null {
     return approvedPosts.find(post => post.slug === slug) ?? null;
 }
 
-function formatBlogHtml(html: string): string {
-    // Find standalone TL;DR heading or paragraph.
-    const tldrRegex =
-        /<(h[1-6]|p)\b[^>]*>\s*(?:<(?:strong|b|span)\b[^>]*>\s*)*TL\s*[,;:]?\s*DR\s*:?\s*(?:<\/(?:strong|b|span)>\s*)*<\/\1>\s*(<p\b[^>]*>[\s\S]*?<\/p>)/i;
-
-    return html.replace(tldrRegex, (_match, _tag, paragraph: string) => {
-        const description = paragraph
-            .replace(/^<p\b[^>]*>/i, "")
-            .replace(/<\/p>\s*$/i, "")
-            .trim();
-
-        return `<p class="blog-tldr-inline"><strong>TL;DR: </strong>${description}</p>`;
-    });
-}
-
-
-
-function fetchRecentPosts(excludeSlug: string): WordPressPost[] {
+function fetchRecentPosts(excludeSlug: string): ApprovedPost[] {
     return approvedPosts.filter(p => p.slug !== excludeSlug).slice(0, 3);
 }
 
@@ -94,24 +38,23 @@ const plainText = (html = ''): string =>
 
 const formatDate = (dateString: string): string => {
     try {
+        const parsed = new Date(dateString);
+        if (Number.isNaN(parsed.getTime())) return dateString;
         const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-        return new Date(dateString).toLocaleDateString('en-US', options);
+        return parsed.toLocaleDateString('en-US', options);
     } catch {
         return dateString;
     }
 };
 
-const getReadingTime = (html = ''): number => {
-    const text = html.replace(/<[^>]*>/g, ' ').trim();
-    const words = text.split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.ceil(words / 225));
-};
-
-const getImageUrl = (post: WordPressPost): string => {
+const getImageUrl = (post: ApprovedPost): string => {
     const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
     const contentImage = post.content?.rendered?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
     return featured || contentImage || 'https://images.unsplash.com/photo-1455390582262-044cdead2708?q=80&w=1200&auto=format&fit=crop';
 };
+
+const getImageAlt = (post: ApprovedPost, fallbackTitle: string): string =>
+    post._embedded?.['wp:featuredmedia']?.[0]?.alt_text?.trim() || fallbackTitle;
 
 // Generate dynamic SEO metadata from WordPress, prioritizing Yoast SEO fields.
 export async function generateMetadata({ params }: BlogSlugPageProps): Promise<Metadata> {
@@ -123,24 +66,31 @@ export async function generateMetadata({ params }: BlogSlugPageProps): Promise<M
     }
 
     const yoast = post.yoast_head_json;
-    const seoTitle = yoast?.title || `${plainText(post.title.rendered)}`;
+    const title = plainText(post.title.rendered);
+    const seoTitle = yoast?.title || title;
     const seoDescription = yoast?.description || plainText(post.excerpt?.rendered || '').slice(0, 160);
     const ogImage = yoast?.og_image?.[0]?.url || getImageUrl(post);
-    const tags = post._embedded?.['wp:term']?.[1] || [];
+    const ogImageAlt = getImageAlt(post, title);
+    const authorName = post._embedded?.author?.[0]?.name || yoast?.author;
+    const tags = (post._embedded?.['wp:term']?.[1] || [])
+        .map((tag) => tag.name)
+        .filter((name): name is string => Boolean(name));
 
     return {
         title: seoTitle,
         description: seoDescription,
-        keywords: tags.map((tag) => tag.name).filter((name): name is string => Boolean(name)).join(', '),
+        ...(tags.length > 0 ? { keywords: tags.join(', ') } : {}),
+        ...(authorName ? { authors: [{ name: authorName }] } : {}),
         alternates: {
             canonical: `https://www.thecollingwoodpress.com/blogs/${encodeURIComponent(post.slug)}/`,
         },
         openGraph: {
             title: yoast?.og_title || seoTitle,
             description: yoast?.og_description || seoDescription,
-            images: [{ url: ogImage }],
+            images: [{ url: ogImage, alt: ogImageAlt }],
             type: 'article',
             publishedTime: post.date,
+            modifiedTime: post.modified || post.date,
         },
         twitter: {
             card: 'summary_large_image',
@@ -162,11 +112,9 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
 
     const recentPosts = fetchRecentPosts(post.slug);
     const title = plainText(post.title.rendered);
-    const formattedDate = formatDate(post.date);
-    const readTimeMinutes = getReadingTime(post.content.rendered);
     const featuredImage = getImageUrl(post);
-    const authorName = post._embedded?.author?.[0]?.name || 'The Collingwood Press Editorial Board';
-    const canonicalUrl = `https://www.thecollingwoodpress.com/blogs/${post.slug.replace(/\/+$/, "")}/`;
+    const authorName = post._embedded?.author?.[0]?.name || post.yoast_head_json?.author || 'The Collingwood Press Editorial Team';
+    const canonicalUrl = `https://www.thecollingwoodpress.com/blogs/${encodeURIComponent(post.slug.replace(/\/+$/, ''))}/`;
     
     // Sanitize outdated internal URLs in article HTML to point directly to canonical destinations
     const sanitizedRawContent = post.content.rendered
@@ -212,19 +160,23 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                 )
                 : sanitizedRawContent;
 
-    // Extract categories
-    const categories = post._embedded?.['wp:term']?.[0]?.map((term) => term.name).filter(Boolean) || [];
+    // Extract categories & tags
+    const categories = post._embedded?.['wp:term']?.[0]?.map((term) => term.name).filter((name): name is string => Boolean(name)) || [];
     const primaryCategory = categories[0] || 'Publishing Insights';
+    const tagNames = post._embedded?.['wp:term']?.[1]?.map((term) => term.name).filter((name): name is string => Boolean(name)) || [];
+    const { fallbackFaqs, schemaFaqs } = reconcileBlogFaqs(post.faq, articleContent);
 
     // JSON-LD structured data
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: title,
-        description: plainText(post.excerpt.rendered),
+        description: post.yoast_head_json?.description || plainText(post.excerpt.rendered),
         image: [featuredImage],
         datePublished: post.date,
         dateModified: post.modified || post.date,
+        articleSection: primaryCategory,
+        ...(tagNames.length > 0 ? { keywords: tagNames.join(', ') } : {}),
         author: {
             '@type': 'Organization',
             name: authorName,
@@ -245,6 +197,21 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
         },
     };
 
+    const faqJsonLd = schemaFaqs.length > 0
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: schemaFaqs.map((item) => ({
+                '@type': 'Question',
+                name: item.question,
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: item.answer,
+                },
+            })),
+        }
+        : null;
+
     return (
         <>
             {/* JSON-LD for Search Engines */}
@@ -252,6 +219,12 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
             />
+            {faqJsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
+                />
+            )}
             <main className="min-h-screen bg-[#faf8f5] text-[#181511]">
                 {/* Scoped rules for the HTML coming from WordPress */}
                 <style>{`
@@ -326,6 +299,66 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                         }
                     }
                     .blog-article-content :is(h2, h3, h4):has(+ p) { scroll-margin-top: 100px; }
+                    .blog-article-content details {
+                        margin: 0.9rem 0;
+                        border: 1px solid #e8e0dc;
+                        border-radius: 10px;
+                        background-color: #faf8f5;
+                        overflow: hidden;
+                        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                    }
+                    .blog-article-content details[open] {
+                        border-color: #E7665D;
+                        background-color: #ffffff;
+                        box-shadow: 0 6px 20px rgba(24, 21, 17, 0.06);
+                    }
+                    .blog-article-content summary {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 1rem;
+                        padding: 1rem 1.25rem;
+                        font-weight: 600;
+                        color: #10182b;
+                        cursor: pointer;
+                        list-style: none;
+                    }
+                    .blog-article-content summary::-webkit-details-marker {
+                        display: none;
+                    }
+                    .blog-article-content summary::after {
+                        content: '+';
+                        flex-shrink: 0;
+                        font-size: 1.25rem;
+                        font-weight: 500;
+                        line-height: 1;
+                        color: #E7665D;
+                    }
+                    .blog-article-content details[open] summary {
+                        border-bottom: 1px solid #ebe4df;
+                    }
+                    .blog-article-content details[open] summary::after {
+                        content: '−';
+                    }
+                    .blog-article-content details > :not(summary) {
+                        padding: 1rem 1.25rem;
+                    }
+                    .blog-article-content details > :not(summary) > p:last-child {
+                        margin-bottom: 0;
+                    }
+                    .blog-article-content button {
+                        font: inherit;
+                        color: #10182b;
+                        background: transparent;
+                        border: 1px solid #e8e0dc;
+                        border-radius: 6px;
+                        padding: 0.5rem 0.9rem;
+                        cursor: pointer;
+                    }
+                    .blog-article-content button:hover {
+                        border-color: #E7665D;
+                        color: #E7665D;
+                    }
                 `}</style>
                 {/* Hero / Header Section */}
                 <section className="relative overflow-hidden bg-[#0d1527] pt-12 pb-16 text-white sm:pt-16 sm:pb-24 border-b border-white/10">
@@ -358,6 +391,28 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                                 }}
                             />
 
+                            {/* Fallback FAQ section for entries stored only in post.faq (never duplicates HTML FAQs) */}
+                            {fallbackFaqs.length > 0 && (
+                                <section
+                                    aria-labelledby="blog-faq-heading"
+                                    className="blog-article-content mt-8 rounded-xl border border-[#ebe4df] bg-white p-5 sm:p-7 lg:p-8"
+                                >
+                                    <h2 id="blog-faq-heading" className="!mt-0">
+                                        FAQs
+                                    </h2>
+                                    <div className="mt-4">
+                                        {fallbackFaqs.map((item, idx) => (
+                                            <details key={`${idx}-${item.question}`} open={idx === 0}>
+                                                <summary>{item.question}</summary>
+                                                <div>
+                                                    <p>{item.answer}</p>
+                                                </div>
+                                            </details>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
                             {/* Interactive share controls stay inside a Client Component */}
                             <BlogArticleActions title={title} url={canonicalUrl} />
 
@@ -371,7 +426,7 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                                         Editorial Authority
                                     </div>
                                     <h3 className="font-serif text-xl font-bold text-ink">
-                                        The Collingwood Press Editorial Team
+                                        {authorName === 'The Collingwood Press' ? 'The Collingwood Press Editorial Team' : authorName}
                                     </h3>
                                     <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                                         The Collingwood Press is an author-first hybrid publishing house dedicated to bringing transformative fiction, non-fiction, and memoirs into the global literary marketplace. Authors retain 100% rights, creative ownership, and royalty earnings while working with seasoned editors, book designers, and marketing strategists.
@@ -511,7 +566,7 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                                         <div className="relative aspect-[16/10] overflow-hidden bg-[#eeece8]">
                                             <Image
                                                 src={getImageUrl(relatedPost)}
-                                                alt={plainText(relatedPost.title.rendered)}
+                                                alt={getImageAlt(relatedPost, plainText(relatedPost.title.rendered))}
                                                 fill
                                                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                                 loading="lazy"
