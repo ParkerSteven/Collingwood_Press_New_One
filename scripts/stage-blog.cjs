@@ -4,7 +4,7 @@ const { BLOG_LIMITS, isValidSlug, prepare } = require('./blog-policy.cjs');
 
 const WP_POSTS_ENDPOINT = 'https://collingwoodblogs.hambonepublishers.com/wp-json/wp/v2/posts';
 const WP_EMBED_PARAM = 'wp:featuredmedia,wp:term,author';
-const WP_FIELDS_PARAM = 'id,slug,title,content,excerpt,date,modified,categories,tags,author,yoast_head_json,_links,_embedded';
+const WP_FIELDS_PARAM = 'id,slug,status,title,content,excerpt,date,modified,categories,tags,author,yoast_head_json,_links,_embedded';
 
 async function readJsonWithLimit(response, maxBytes = BLOG_LIMITS.MAX_API_RESPONSE_BYTES) {
   const contentLength = response.headers.get('content-length');

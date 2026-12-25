@@ -1,7 +1,8 @@
-
 import type { MetadataRoute } from 'next';
 
-import { approvedPosts } from '@/lib/approved-blog';
+import { fetchSitemapPosts } from '@/lib/wordpress';
+
+export const revalidate = 60;
 
 const siteUrl = 'https://www.thecollingwoodpress.com';
 
@@ -40,12 +41,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority,
         }));
 
-    const blogPosts: MetadataRoute.Sitemap = approvedPosts.map(post => ({
-        url: withTrailingSlash('/blogs/' + post.slug),
-        lastModified: new Date(post.modified || post.date),
-        changeFrequency: 'weekly',
-        priority: 0.7,
-    }));
+    let blogPosts: MetadataRoute.Sitemap = [];
+    try {
+        const posts = await fetchSitemapPosts();
+        blogPosts = posts.map(post => ({
+            url: withTrailingSlash('/blogs/' + post.slug),
+            lastModified: new Date(post.modified || post.date),
+            changeFrequency: 'weekly',
+            priority: 0.7,
+        }));
+    } catch (error) {
+        console.error('[sitemap] Unable to fetch live WordPress posts:', error);
+    }
 
     return [...staticPages, ...blogPosts];
 }

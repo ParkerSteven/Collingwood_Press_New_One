@@ -18,20 +18,19 @@ import Button from '@/components/ui/Button';
 import BlogArticleActions from '@/components/sections/BlogArticleSections';
 import Image from 'next/image';
 
-import { approvedPosts, type ApprovedPost } from '@/lib/approved-blog';
+import {
+    fetchPostBySlug,
+    fetchRelatedPosts,
+    type WordPressPost,
+} from '@/lib/wordpress';
 import { formatBlogHtml, reconcileBlogFaqs } from '@/lib/blog-faq';
+
+export const revalidate = 60;
+export const dynamicParams = true;
 
 type BlogSlugPageProps = {
     params: { slug: string } | Promise<{ slug: string }>;
 };
-
-function fetchPostBySlug(slug: string): ApprovedPost | null {
-    return approvedPosts.find(post => post.slug === slug) ?? null;
-}
-
-function fetchRecentPosts(excludeSlug: string): ApprovedPost[] {
-    return approvedPosts.filter(p => p.slug !== excludeSlug).slice(0, 3);
-}
 
 const plainText = (html = ''): string =>
     decodeHTMLEntities(html.replace(/<[^>]*>/g, '').trim());
@@ -47,19 +46,24 @@ const formatDate = (dateString: string): string => {
     }
 };
 
-const getImageUrl = (post: ApprovedPost): string => {
+const getImageUrl = (post: WordPressPost): string => {
     const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
     const contentImage = post.content?.rendered?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
     return featured || contentImage || 'https://images.unsplash.com/photo-1455390582262-044cdead2708?q=80&w=1200&auto=format&fit=crop';
 };
 
-const getImageAlt = (post: ApprovedPost, fallbackTitle: string): string =>
+const getImageAlt = (post: WordPressPost, fallbackTitle: string): string =>
     post._embedded?.['wp:featuredmedia']?.[0]?.alt_text?.trim() || fallbackTitle;
 
 // Generate dynamic SEO metadata from WordPress, prioritizing Yoast SEO fields.
 export async function generateMetadata({ params }: BlogSlugPageProps): Promise<Metadata> {
-    const { slug } = await params;
-    const post = fetchPostBySlug(slug);
+    const { slug } = await Promise.resolve(params);
+    let post: WordPressPost | null = null;
+    try {
+        post = await fetchPostBySlug(slug);
+    } catch {
+        return { title: 'Article Temporarily Unavailable | The Collingwood Press' };
+    }
 
     if (!post) {
         return { title: 'Post Not Found | The Collingwood Press' };
@@ -104,13 +108,13 @@ export async function generateMetadata({ params }: BlogSlugPageProps): Promise<M
 
 export default async function BlogPostPage({ params }: BlogSlugPageProps) {
     const resolvedParams = await Promise.resolve(params);
-    const post = fetchPostBySlug(resolvedParams.slug);
+    const post = await fetchPostBySlug(resolvedParams.slug);
 
     if (!post) {
         notFound();
     }
 
-    const recentPosts = fetchRecentPosts(post.slug);
+    const recentPosts = await fetchRelatedPosts(post, 3);
     const title = plainText(post.title.rendered);
     const featuredImage = getImageUrl(post);
     const authorName = post._embedded?.author?.[0]?.name || post.yoast_head_json?.author || 'The Collingwood Press Editorial Team';

@@ -1,4 +1,6 @@
-// Only Git-reviewed copies are visible. Never fall back to a live CMS response.
+// Preserved historical Git-reviewed blog snapshot loader & shared types.
+// Public routes now use the authorized live WordPress service in lib/wordpress.ts.
+// Keep content/blog/*.json intact as a reviewed backup and rollback source.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

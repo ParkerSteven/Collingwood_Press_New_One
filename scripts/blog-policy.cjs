@@ -9,6 +9,9 @@ const BLOG_LIMITS = Object.freeze({
   MAX_CONTENT_LENGTH: 300_000,
   MAX_API_RESPONSE_BYTES: 3_000_000,
   API_TIMEOUT_MS: 30_000,
+  REVALIDATE_SECONDS: 60,
+  POSTS_PER_PAGE: 12,
+  MAX_COLLECTION_PAGES: 10,
 });
 
 const APPROVED_CATEGORY_IDS = Object.freeze(new Set([
@@ -214,49 +217,77 @@ function normalizeForMatch(text) {
     .trim();
 }
 
-/**
- * Extracts verified FAQPage Q&A pairs from inline JSON-LD scripts inside WordPress
- * content ONLY when the question text is visibly present in the sanitized article HTML.
- * Never returns raw script tags or fabricated FAQ entries.
- */
-function extractVerifiedFaqs(rawHtml, cleanBodyHtml) {
-  if (typeof rawHtml !== 'string' || !/application\/ld\+json/i.test(rawHtml)) return [];
+function extractYoastBlockFaqs(rawHtml, cleanBodyHtml) {
+  if (typeof rawHtml !== 'string' || !/schema-faq-section/i.test(rawHtml)) return [];
   const visibleText = normalizeForMatch(cleanBodyHtml);
-  const scriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  const seen = new Set();
+  const blockRegex =
+    /<div\b[^>]*class=["'][^"']*\bschema-faq-section\b[^"']*["'][^>]*>\s*<strong\b[^>]*class=["'][^"']*\bschema-faq-question\b[^"']*["'][^>]*>([\s\S]*?)<\/strong>\s*<p\b[^>]*class=["'][^"']*\bschema-faq-answer\b[^"']*["'][^>]*>([\s\S]*?)<\/p>\s*<\/div>/gi;
   const faqs = [];
   let match;
+  while ((match = blockRegex.exec(rawHtml)) !== null) {
+    const question = trimmedPlainText(match[1]);
+    const answer = trimmedPlainText(match[2]);
+    if (!question || !answer || spam.test(question + ' ' + answer)) continue;
+    if (!visibleText.includes(normalizeForMatch(question))) continue;
+    faqs.push({ question, answer });
+  }
+  return faqs;
+}
 
-  while ((match = scriptRegex.exec(rawHtml)) !== null) {
-    let parsed;
-    try {
-      parsed = JSON.parse(match[1].trim());
-    } catch {
-      continue;
-    }
+/**
+ * Extracts verified FAQPage Q&A pairs from inline JSON-LD scripts or Yoast FAQ
+ * blocks inside WordPress content ONLY when the question text is visibly present
+ * in the sanitized article HTML. Never returns raw script tags or fabricated entries.
+ */
+function extractVerifiedFaqs(rawHtml, cleanBodyHtml) {
+  if (typeof rawHtml !== 'string') return [];
+  const visibleText = normalizeForMatch(cleanBodyHtml);
+  const seen = new Set();
+  const faqs = [];
 
-    const candidates = Array.isArray(parsed)
-      ? parsed
-      : Array.isArray(parsed?.['@graph'])
-        ? parsed['@graph']
-        : [parsed];
+  if (/application\/ld\+json/i.test(rawHtml)) {
+    const scriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    let match;
 
-    for (const node of candidates) {
-      if (node?.['@type'] !== 'FAQPage' || !Array.isArray(node.mainEntity)) continue;
-      for (const item of node.mainEntity) {
-        if (item?.['@type'] !== 'Question') continue;
-        const question = trimmedPlainText(item.name);
-        const answer = trimmedPlainText(item.acceptedAnswer?.text);
-        if (!question || !answer) continue;
-        if (spam.test(question + ' ' + answer)) continue;
-        const normQ = normalizeForMatch(question);
-        if (!normQ || seen.has(normQ)) continue;
-        // Only emit FAQ structured data if the question is actually visible on the page.
-        if (!visibleText.includes(normQ)) continue;
-        seen.add(normQ);
-        faqs.push({ question, answer });
+    while ((match = scriptRegex.exec(rawHtml)) !== null) {
+      let parsed;
+      try {
+        parsed = JSON.parse(match[1].trim());
+      } catch {
+        continue;
+      }
+
+      const candidates = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.['@graph'])
+          ? parsed['@graph']
+          : [parsed];
+
+      for (const node of candidates) {
+        if (node?.['@type'] !== 'FAQPage' || !Array.isArray(node.mainEntity)) continue;
+        for (const item of node.mainEntity) {
+          if (item?.['@type'] !== 'Question') continue;
+          const question = trimmedPlainText(item.name);
+          const answer = trimmedPlainText(item.acceptedAnswer?.text);
+          if (!question || !answer) continue;
+          if (spam.test(question + ' ' + answer)) continue;
+          const normQ = normalizeForMatch(question);
+          if (!normQ || seen.has(normQ)) continue;
+          // Only emit FAQ structured data if the question is actually visible on the page.
+          if (!visibleText.includes(normQ)) continue;
+          seen.add(normQ);
+          faqs.push({ question, answer });
+        }
       }
     }
+  }
+
+  // Also extract Yoast Gutenberg FAQ blocks when present.
+  for (const item of extractYoastBlockFaqs(rawHtml, cleanBodyHtml)) {
+    const normQ = normalizeForMatch(item.question);
+    if (!normQ || seen.has(normQ)) continue;
+    seen.add(normQ);
+    faqs.push(item);
   }
 
   return faqs;
@@ -347,6 +378,10 @@ function isValidSlug(slug) {
 }
 
 function prepare(p, dropped) {
+  if (p && p.status !== undefined && p.status !== 'publish') {
+    throw Error(`Post status rejected: ${String(p.status)}`);
+  }
+
   const hasValidCategories = Array.isArray(p?.categories) &&
     p.categories.length >= 1 &&
     p.categories.every((id) => Number.isSafeInteger(id) && APPROVED_CATEGORY_IDS.has(id));
@@ -424,5 +459,6 @@ module.exports = {
   cleanHTML,
   convertAccordionsToDetails,
   extractVerifiedFaqs,
+  extractYoastBlockFaqs,
   safeURL,
 };

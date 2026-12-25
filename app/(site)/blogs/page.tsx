@@ -5,7 +5,14 @@ import Link from 'next/link';
 import { CalendarDays, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { decodeHTMLEntities } from '@/lib/util';
 import HeroSection from '@/components/sections/HeroSection';
-import { approvedPosts, type ApprovedPost } from '@/lib/approved-blog';
+import {
+    BLOGS_PER_PAGE,
+    fetchBlogPosts,
+    type BlogListResult,
+    type WordPressPost,
+} from '@/lib/wordpress';
+
+export const revalidate = 60;
 
 type BlogSearchParams = {
     page?: string | string[];
@@ -15,7 +22,7 @@ type BlogsPageProps = {
     searchParams?: BlogSearchParams | Promise<BlogSearchParams>;
 };
 
-const POSTS_PER_PAGE = 12;
+const POSTS_PER_PAGE = BLOGS_PER_PAGE;
 
 /**
  * Safely parses and validates the `page` query parameter.
@@ -43,9 +50,19 @@ async function parseCurrentPage(
 }
 
 export async function generateMetadata({ searchParams }: BlogsPageProps): Promise<Metadata> {
-    const totalPages = Math.max(1, Math.ceil(approvedPosts.length / POSTS_PER_PAGE));
     const parsedPage = await parseCurrentPage(searchParams);
-    const currentPage = parsedPage > totalPages ? 1 : parsedPage;
+    let currentPage = parsedPage;
+
+    try {
+        const result = await fetchBlogPosts(parsedPage, POSTS_PER_PAGE);
+        if (result.outOfRange || parsedPage > result.totalPages) {
+            currentPage = 1;
+        }
+    } catch {
+        // Keep safe canonical even during transient WordPress outages.
+        currentPage = parsedPage;
+    }
+
     const canonicalUrl = currentPage > 1
         ? `https://www.thecollingwoodpress.com/blogs/?page=${currentPage}`
         : 'https://www.thecollingwoodpress.com/blogs/';
@@ -98,11 +115,22 @@ function getVisiblePages(currentPage: number, totalPages: number): (number | 'el
 
 export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     let currentPage = await parseCurrentPage(searchParams);
+    let listResult: BlogListResult | null = null;
+    let loadError = false;
 
-    const totalPages = Math.max(1, Math.ceil(approvedPosts.length / POSTS_PER_PAGE));
-    if (currentPage > totalPages) currentPage = 1;
-    const start = (currentPage - 1) * POSTS_PER_PAGE;
-    const posts: ApprovedPost[] = approvedPosts.slice(start, start + POSTS_PER_PAGE);
+    try {
+        listResult = await fetchBlogPosts(currentPage, POSTS_PER_PAGE);
+        if (listResult.outOfRange || currentPage > listResult.totalPages) {
+            currentPage = 1;
+            listResult = await fetchBlogPosts(1, POSTS_PER_PAGE);
+        }
+    } catch (error) {
+        console.error('[blogs] Failed to load blog listing from WordPress:', error);
+        loadError = true;
+    }
+
+    const totalPages = listResult ? Math.max(1, listResult.totalPages) : 1;
+    const posts: WordPressPost[] = listResult ? listResult.posts : [];
 
     const formatDate = (dateString: string): string => {
         const parsed = new Date(dateString);
@@ -112,13 +140,13 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     };
 
     // Prefer WordPress featured media; fall back to the first image in post content.
-    const getImageUrl = (post: ApprovedPost): string => {
+    const getImageUrl = (post: WordPressPost): string => {
         const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
         const contentImage = post.content?.rendered?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
         return featured || contentImage || 'https://images.unsplash.com/photo-1455390582262-044cdead2708?q=80&w=1200&auto=format&fit=crop';
     };
 
-    const getImageAlt = (post: ApprovedPost): string =>
+    const getImageAlt = (post: WordPressPost): string =>
         post._embedded?.['wp:featuredmedia']?.[0]?.alt_text?.trim() || plainText(post.title.rendered);
 
     const plainText = (html: string): string =>
@@ -163,7 +191,17 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                         </div>
                     </div>
 
-                    {posts.length === 0 && (
+                    {loadError && (
+                        <div className="rounded-lg border border-[#e8e0dc] bg-white px-8 py-20 text-center">
+                            <BookOpen className="mx-auto h-8 w-8 text-[#e76860]" />
+                            <h3 className="mt-5 font-serif text-2xl font-bold">Articles are temporarily unavailable</h3>
+                            <p className="mt-3 text-sm text-[#697180]">
+                                We are having trouble reaching our publishing feed right now. Please refresh in a moment.
+                            </p>
+                        </div>
+                    )}
+
+                    {!loadError && posts.length === 0 && (
                         <div className="rounded-lg border border-[#e8e0dc] bg-white px-8 py-20 text-center">
                             <BookOpen className="mx-auto h-8 w-8 text-[#e76860]" />
                             <h3 className="mt-5 font-serif text-2xl font-bold">No articles found</h3>

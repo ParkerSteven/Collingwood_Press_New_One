@@ -14,6 +14,56 @@ const {
 } = require('./blog-policy.cjs');
 const { readJsonWithLimit, fetchPostBySlug } = require('./stage-blog.cjs');
 const { formatBlogHtml, reconcileBlogFaqs } = require('../lib/blog-faq.js');
+const {
+  createWordPressClient,
+  WordPressFetchError,
+} = require('../lib/wordpress-client.js');
+
+function makeJsonResponse(body, { status = 200, headers = {} } = {}) {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers({
+      'content-type': 'application/json; charset=UTF-8',
+      ...headers,
+    }),
+    body: Readable.from([Buffer.from(text, 'utf8')]),
+  };
+}
+
+function makeWpPost(overrides = {}) {
+  return {
+    id: 100,
+    slug: 'sample-book-guide',
+    status: 'publish',
+    date: '2026-12-20T10:00:00',
+    modified: '2026-12-20T12:00:00',
+    categories: [15],
+    tags: [7],
+    title: { rendered: 'Sample Book Editing Guide' },
+    excerpt: { rendered: 'A guide to book editing.' },
+    content: { rendered: '<p>Book editing advice for authors.</p><h2>Conclusion</h2><p>Edit wisely.</p>' },
+    yoast_head_json: {
+      title: 'Sample Book Editing Guide | SEO',
+      description: 'Learn book editing fundamentals.',
+      author: 'The Collingwood Press',
+      robots: { index: 'noindex', follow: 'follow' },
+    },
+    _embedded: {
+      author: [{}],
+      'wp:featuredmedia': [{
+        source_url: 'https://collingwoodblogs.hambonepublishers.com/wp-content/uploads/2026/12/sample.png',
+        alt_text: 'Sample editing cover',
+      }],
+      'wp:term': [
+        [{ id: 15, name: 'Book Editing', slug: 'editing-formatting', taxonomy: 'category' }],
+        [{ id: 7, name: 'Editing', slug: 'editing', taxonomy: 'post_tag' }],
+      ],
+    },
+    ...overrides,
+  };
+}
 
 const sample = {
   id: 10,
@@ -31,6 +81,8 @@ test('shared blog limits match updated configuration', () => {
   assert.equal(BLOG_LIMITS.MAX_CONTENT_LENGTH, 300_000);
   assert.equal(BLOG_LIMITS.MAX_API_RESPONSE_BYTES, 3_000_000);
   assert.equal(BLOG_LIMITS.API_TIMEOUT_MS, 30_000);
+  assert.equal(BLOG_LIMITS.REVALIDATE_SECONDS, 60);
+  assert.equal(BLOG_LIMITS.POSTS_PER_PAGE, 12);
   assert.ok(ALLOWED_TAGS.includes('details'));
   assert.ok(ALLOWED_TAGS.includes('summary'));
   assert.ok(ALLOWED_TAGS.includes('button'));
@@ -243,17 +295,196 @@ test('all published files match the sanitized schema and have unique IDs', () =>
   assert.ok(ids.size);
 });
 
-test('no CMS fallbacks in public blog routes or approved loader', () => {
+test('public blog routes use centralized sanitized WordPress service only', () => {
   for (const file of [
     'app/(site)/blogs/page.tsx',
     'app/(site)/blogs/[slug]/page.tsx',
     'app/(site)/blog/[slug]/page.tsx',
     'app/sitemap.ts',
-    'lib/approved-blog.ts',
   ]) {
-    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /wp-json|rest_route|\bfetch\s*\(/i);
+    const source = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /wp-json|rest_route|\bfetch\s*\(/i, file);
   }
+  const wpWrapper = fs.readFileSync('lib/wordpress.ts', 'utf8');
+  assert.match(wpWrapper, /server-only/);
+  assert.match(fs.readFileSync('app/(site)/blogs/page.tsx', 'utf8'), /export const revalidate = 60/);
+  assert.match(fs.readFileSync('app/(site)/blogs/[slug]/page.tsx', 'utf8'), /export const revalidate = 60/);
+  assert.match(fs.readFileSync('app/sitemap.ts', 'utf8'), /export const revalidate = 60/);
   assert.match(fs.readFileSync('lib/approved-blog.ts', 'utf8'), /Duplicate approved blog post ID/);
+});
+
+test('prepare rejects unpublished/draft posts and extracts Yoast FAQ block Q&A', () => {
+  assert.throws(() => prepare({ ...sample, status: 'draft' }), /status rejected/i);
+  assert.throws(() => prepare({ ...sample, status: 'private' }), /status rejected/i);
+
+  const yoastBlock =
+    '<p>Book editing guide</p>' +
+    '<div class="schema-faq wp-block-yoast-faq-block">' +
+    '<div class="schema-faq-section">' +
+    '<strong class="schema-faq-question">What is copy editing?</strong>' +
+    '<p class="schema-faq-answer">Polishing grammar and consistency in your book.</p>' +
+    '</div></div>';
+
+  const prepared = prepare({ ...sample, status: 'publish', content: { rendered: yoastBlock } });
+  assert.match(prepared.content.rendered, /<details><summary>What is copy editing\?<\/summary>/);
+  assert.deepEqual(prepared.faq, [
+    {
+      question: 'What is copy editing?',
+      answer: 'Polishing grammar and consistency in your book.',
+    },
+  ]);
+});
+
+test('wordpress client handles publishing, updates, drafts, deletions, outages, and pagination', async () => {
+  let state = 'initial';
+  const calls = [];
+
+  const mockFetch = async (url, init) => {
+    calls.push({ url, revalidate: init?.next?.revalidate });
+    const parsed = new URL(url);
+    const slug = parsed.searchParams.get('slug');
+    const page = parsed.searchParams.get('page');
+
+    if (state === 'outage') {
+      return makeJsonResponse({ message: 'down' }, { status: 503 });
+    }
+    if (state === 'timeout') {
+      const err = new Error('timeout');
+      err.name = 'TimeoutError';
+      throw err;
+    }
+    if (state === 'oversized') {
+      return makeJsonResponse([], {
+        headers: { 'content-length': String(BLOG_LIMITS.MAX_API_RESPONSE_BYTES + 10) },
+      });
+    }
+
+    if (slug === 'brand-new-book-post') {
+      if (state === 'deleted') return makeJsonResponse([]);
+      if (state === 'draft') return makeJsonResponse([makeWpPost({ slug, status: 'draft' })]);
+      if (state === 'updated') {
+        return makeJsonResponse([
+          makeWpPost({
+            id: 201,
+            slug,
+            content: {
+              rendered: '<p>Updated book guide.</p><h2>FAQs</h2><h3>1. New question?</h3><p>New answer.</p>',
+            },
+          }),
+        ]);
+      }
+      return makeJsonResponse([makeWpPost({ id: 201, slug })]);
+    }
+
+    if (slug === 'never-existed') {
+      return makeJsonResponse([]);
+    }
+
+    if (page === '99') {
+      return makeJsonResponse({ code: 'rest_post_invalid_page_number' }, { status: 400 });
+    }
+
+    if (page === '1') {
+      return makeJsonResponse([makeWpPost({ id: 201, slug: 'brand-new-book-post' })], {
+        headers: { 'x-wp-total': '13', 'x-wp-totalpages': '2' },
+      });
+    }
+    if (page === '2') {
+      return makeJsonResponse([makeWpPost({ id: 202, slug: 'second-page-book-post' })], {
+        headers: { 'x-wp-total': '13', 'x-wp-totalpages': '2' },
+      });
+    }
+    return makeJsonResponse([]);
+  };
+
+  const wp = createWordPressClient({ fetchImpl: mockFetch });
+
+  // 1. Listing & pagination
+  const list1 = await wp.fetchBlogPosts(1, 12);
+  assert.equal(list1.posts.length, 1);
+  assert.equal(list1.total, 13);
+  assert.equal(list1.totalPages, 2);
+  assert.equal(calls[0].revalidate, 60);
+
+  const outOfRange = await wp.fetchBlogPosts(99, 12);
+  assert.equal(outOfRange.outOfRange, true);
+  assert.equal(outOfRange.posts.length, 0);
+
+  // 2. New slug fetched & cached
+  const initialPost = await wp.fetchPostBySlug('brand-new-book-post');
+  assert.equal(initialPost.id, 201);
+  assert.equal(initialPost.yoast_head_json.robots, undefined);
+
+  // 3. Updated content & FAQs reflected automatically
+  state = 'updated';
+  const updatedPost = await wp.fetchPostBySlug('brand-new-book-post');
+  assert.match(updatedPost.content.rendered, /New question\?/);
+
+  // 4. Temporary outage serves last-known-good cache (never treats as deletion)
+  state = 'outage';
+  const cachedDuringOutage = await wp.fetchPostBySlug('brand-new-book-post');
+  assert.equal(cachedDuringOutage.id, 201);
+  const listDuringOutage = await wp.fetchBlogPosts(1, 12);
+  assert.equal(listDuringOutage.fromStaleCache, true);
+  assert.equal(listDuringOutage.posts.length, 1);
+
+  // 5. Uncached slug during outage throws WordPressFetchError (not null / misleading 404)
+  await assert.rejects(
+    () => wp.fetchPostBySlug('uncached-slug-outage'),
+    (err) => err instanceof WordPressFetchError && err.isTransient === true
+  );
+
+  // 6. Timeout and oversized response rejected cleanly
+  state = 'timeout';
+  await assert.rejects(() => wp.fetchPostBySlug('timeout-slug'), /30000 ms/);
+  state = 'oversized';
+  await assert.rejects(() => wp.fetchPostBySlug('oversized-slug'), /3000000 bytes/);
+
+  // 7. Draft posts are rejected and never returned
+  state = 'draft';
+  assert.equal(await wp.fetchPostBySlug('brand-new-book-post'), null);
+
+  // 8. Confirmed deletion returns null and evicts stale cache
+  state = 'initial';
+  assert.equal((await wp.fetchPostBySlug('brand-new-book-post')).id, 201);
+  state = 'deleted';
+  assert.equal(await wp.fetchPostBySlug('brand-new-book-post'), null);
+  state = 'outage';
+  await assert.rejects(() => wp.fetchPostBySlug('brand-new-book-post'), WordPressFetchError);
+
+  // 9. Multi-page full collection & slugs
+  state = 'initial';
+  const slugs = await wp.fetchAllBlogSlugs();
+  assert.deepEqual(slugs, ['brand-new-book-post', 'second-page-book-post']);
+
+  // 10. Malformed slug never hits WordPress
+  const beforeMalformed = calls.length;
+  assert.equal(await wp.fetchPostBySlug('../bad-slug'), null);
+  assert.equal(calls.length, beforeMalformed);
+});
+
+test('fetchRelatedPosts prioritizes category, excludes current post, caps at 3, falls back to recent', async () => {
+  const current = makeWpPost({ id: 1, slug: 'current-book', categories: [15], categoryIds: [15] });
+  const catMatch = makeWpPost({ id: 2, slug: 'same-category-book', categories: [15] });
+  const recent1 = makeWpPost({ id: 3, slug: 'recent-book-1', categories: [16] });
+  const recent2 = makeWpPost({ id: 4, slug: 'recent-book-2', categories: [14] });
+  const recent3 = makeWpPost({ id: 5, slug: 'recent-book-3', categories: [13] });
+
+  const mockFetch = async (url) => {
+    const parsed = new URL(url);
+    if (parsed.searchParams.get('categories') === '15') {
+      return makeJsonResponse([current, catMatch]);
+    }
+    return makeJsonResponse([current, recent1, recent2, recent3]);
+  };
+
+  const wp = createWordPressClient({ fetchImpl: mockFetch });
+  const related = await wp.fetchRelatedPosts(current, 3);
+  assert.equal(related.length, 3);
+  assert.deepEqual(
+    related.map((p) => p.slug),
+    ['same-category-book', 'recent-book-1', 'recent-book-2']
+  );
 });
 
 test('formatBlogHtml preserves complete FAQ sections without removal or truncation', () => {

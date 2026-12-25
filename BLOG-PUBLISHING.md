@@ -1,83 +1,104 @@
 # Publishing a Collingwood article
 
-WordPress is an editorial source only. Visitors, metadata, and the sitemap all use
-`content/blog/*.json` from the deployed Git commit. WordPress edits or deletions
-never replace the currently published copy automatically. Uploaded images still use
-their approved WordPress URLs. A change to the image bytes at those URLs is outside
-this control.
+## Live WordPress CMS synchronization (authorized architecture)
 
-## Current workflow (Git-reviewed publishing)
+Following explicit project-owner authorization, WordPress
+(`https://collingwoodblogs.hambonepublishers.com/`) is now the live source of
+truth for published blog posts, synchronized automatically via the centralized
+server-only service in `lib/wordpress.ts` (backed by `lib/wordpress-client.js`
+and `scripts/blog-policy.cjs`).
 
-1. In a clean branch run `npm ci` and `npm run blog:stage -- article-slug`.
-   The importer requests one published record (`status=publish`), never a batch,
-   with `_embed=wp:featuredmedia,wp:term,author` and `yoast_head_json`. It has no
-   write credentials. Set `BLOG_IMPORT_DISABLED=1` in the importer's environment
-   to pause staging. There is no background sync or webhook to disable.
-2. Review `.blog-review/article-slug.json` as text. Confirm the author, categories,
-   Yoast SEO fields, full article body, FAQs, image sources/alt text, links, date,
-   and ID. Check changes against the current file in `content/blog/`. Unapproved
-   external links are converted to plain text. To keep a legitimate citation, review
-   its destination and add the exact hostname to `scripts/blog-policy.cjs` before
-   staging again.
-3. Copy the checked file into `content/blog/` and open a pull request. Run
-   `npm run test:blog`, `npm run lint`, and `npm run build`. Verify the preview
-   including the article, FAQs, recent posts, listing, and sitemap. A trusted
-   reviewer should approve the actual diff. Require PR review on the production
-   branch in GitHub for enforced separation. Never give WordPress a GitHub token
-   or deploy hook.
-4. Merge only reviewed changes. To withdraw a post, remove its JSON in a PR and
-   redeploy. Revert the content commit to restore a previous revision. Check both
-   `/blogs/:slug/` and `/blog/:slug/` URL variants, caches, sitemap, and search
-   results after removal.
+```text
+WordPress CMS -> WP REST API (status=publish) -> Server-side validation &
+sanitize-html -> Next.js Data Cache (revalidate: 60s) -> /blogs/, /blogs/[slug]/,
+metadata, related posts, and /sitemap.xml
+```
 
-## Updated importer limits (`BLOG_LIMITS` in `scripts/blog-policy.cjs`)
+- **Time-based revalidation is request-driven:** Next.js refreshes cached blog
+  responses after `60` seconds on subsequent incoming requests (it does not
+  guarantee an exact wall-clock 60-second publishing deadline).
+- **Dynamic slugs:** `dynamicParams = true` allows newly published WordPress
+  slugs to render immediately without rebuilding or manual route generation.
+- **Drafts, unpublishes, and deletions:** Only `status=publish` posts are
+  requested and accepted (`prepare()` rejects any non-`publish` status).
+  Confirmed deletions/unpublishes immediately evict the slug from the
+  last-known-good cache and return `404` (`notFound()`).
+- **Outage resilience:** Temporary API failures (timeouts, network errors,
+  HTTP `429`/`5xx`) never treat a post as deleted. Cached data is served when
+  available; uncached slug requests throw `WordPressFetchError` and render
+  `app/(site)/blogs/[slug]/error.tsx` instead of a misleading `404`.
+- **Historical backup preserved:** `content/blog/*.json` and
+  `lib/approved-blog.ts` remain intact in Git as a reviewed historical backup
+  and rollback source. Do not delete them.
 
-| Configuration | Previous limit | Current limit |
-|---|---|---|
-| Maximum blog slug length | 180 characters | 250 characters |
-| Maximum blog HTML content length | 250,000 characters | 300,000 characters |
-| Maximum WordPress API response size | 1,500,000 bytes (1.5 MB) | 3,000,000 bytes (3 MB) |
-| WordPress API request timeout | 15,000 ms (15 s) | 30,000 ms (30 s) |
+## Security controls retained
+
+- **Single CMS entry point:** Only `lib/wordpress.ts` (via
+  `lib/wordpress-client.js`) and the offline `scripts/stage-blog.cjs` utility
+  contact the fixed, trusted WordPress origin
+  `https://collingwoodblogs.hambonepublishers.com`. Public route files never
+  call `wp-json` or raw `fetch()` directly.
+- **Zero credentials in browser:** All WordPress requests execute strictly on
+  the server with no client-side secrets.
+- **Strict validation & allowlists:**
+  - Approved category IDs only: `1`, `13`, `14`, `15`, `16`, `17`, `18`, `19`,
+    `20`, `21`, `22`.
+  - Trusted external link hostname allowlist (untrusted links are stripped to
+    plain text).
+  - Trusted image host allowlist (`collingwoodblogs.hambonepublishers.com`).
+  - Spam keyword, topic relevance, and non-Latin ratio checks.
+- **HTML sanitization (`sanitize-html`):**
+  - Preserves all safe editorial tags plus `<details>`, `<summary>`, and
+    `<button>` (forced `type="button"`).
+  - Blocks `<script>`, `<iframe>`, inline JS, event handlers, `javascript:` and
+    protocol-relative URLs, arbitrary `class`/`style`/`data-*`, and hidden spam.
+  - Converts supported JavaScript-dependent FAQ/accordion structures (Yoast FAQ
+    blocks, `.accordion-item`/`.faq-item`, `button[aria-controls]` panels) into
+    native `<details>`/`<summary>` HTML.
+- **SEO & FAQ safety:**
+  - Strips Yoast `robots` (`noindex`), `og_url`, `og_site_name`, and raw
+    `schema`; upgrades `http://` to `https://` strictly on the trusted media host.
+  - `lib/blog-faq.js` reconciles `post.content.rendered` and `post.faq` so
+    visible HTML FAQs are preserved, `post.faq`-only entries render safely after
+    the Conclusion, duplicates are suppressed, and `FAQPage` JSON-LD only emits
+    accessible Q&A pairs.
+  - Note: If a WordPress FAQ plugin stores FAQs outside `content.rendered` and
+    does not expose them through the REST API (`acf`/`meta`/inline `FAQPage`
+    JSON-LD), expose them via a read-only WP REST field before they can sync.
+
+## Shared limits (`BLOG_LIMITS` in `scripts/blog-policy.cjs`)
+
+| Configuration | Value |
+|---|---|
+| Maximum blog slug length | 250 characters |
+| Maximum blog HTML content length | 300,000 characters |
+| Maximum WordPress API response size | 3,000,000 bytes (3 MB) |
+| WordPress API request timeout | 30,000 ms (30 s) |
+| Cache revalidation interval | 60 seconds |
+| Blogs per listing page | 12 |
+| Bounded collection pagination | Up to 10 pages (1,000 posts) |
 
 Oversized responses and articles are rejected with explicit error messages and
 are never silently truncated.
 
-## HTML sanitization and FAQ support
+## Optional local backup staging CLI
 
-- Preserves all existing safe editorial HTML tags and additionally supports
-  `<details>`, `<summary>`, and `<button>` (with `type` forced to `"button"`).
-- Allows `open` on `<details>`, `disabled` on `<button>`, `scope` on `<th>`, and
-  safe `aria-label`, `aria-labelledby`, `aria-expanded`, and `aria-controls`
-  attributes. Arbitrary classes, inline styles, `data-*` attributes, scripts,
-  iframes, event handlers, and unsafe URLs remain blocked.
-- Converts supported JavaScript-dependent FAQ/accordion structures (Yoast FAQ
-  blocks, `.accordion-item`/`.faq-item` containers, and `button[aria-controls]`
-  panels) into native `<details>`/`<summary>` elements before sanitization so FAQ
-  content stays visible and functional without WordPress JavaScript.
-- Extracts verified `FAQPage` Q&A pairs from inline `application/ld+json` blocks
-  into the JSON `faq` field **only** when each question appears visibly in the
-  sanitized HTML. Raw `<script>` tags are always stripped. Next.js safely emits
-  the `FAQPage` JSON-LD only for visible questions and answers.
+You can still snapshot an individual published post locally for backup or diff
+inspection:
 
-## Preserved metadata and approved WordPress categories
+```bash
+npm run blog:stage -- article-slug
+```
 
-- Preserves allowlisted Yoast SEO fields (`title`, `description`, `og_title`,
-  `og_description`, `og_image`, `twitter_title`, `twitter_description`, `author`),
-  featured image `alt_text`, author metadata (with fallback to
-  `yoast_head_json.author` when `/users` is restricted), categories, and tags.
-- Intentionally omits Yoast `robots` (the WordPress subdomain emits `noindex`),
-  `og_url`, `og_site_name`, and raw `schema` so production SEO is never polluted
-  by the CMS subdomain. Upgrades `http://` to `https://` strictly for Yoast
-  `og_image` URLs on `collingwoodblogs.hambonepublishers.com`.
-- Approved WordPress category IDs in `scripts/blog-policy.cjs`:
-  `1` (Uncategorized), `13` (Book Publishing), `14` (Book Marketing),
-  `15` (Book Editing), `16` (Ghostwriting), `17` (Audiobook Production),
-  `18` (Book Design & Formatting), `19` (Publishing Industry Insights),
-  `20` (Author Branding), `21` (Writing Tips), `22` (Seasonal Reads).
+Set `BLOG_IMPORT_DISABLED=1` to pause staging.
 
-## Synchronization note
+## Rollback procedure (revert to Git-reviewed static snapshots)
 
-The initial snapshot contains 76 pre-incident publishing slugs in
-`content/blog/`. Human review in Git remains the publication gate. Any move to
-automatic live WordPress synchronization (e.g., server-side fetch with 60s ISR or
-signed draft-PR automation) requires explicit security and editorial approval.
+Because `content/blog/*.json` and `lib/approved-blog.ts` are preserved intact:
+
+1. Switch imports in `app/(site)/blogs/page.tsx`,
+   `app/(site)/blogs/[slug]/page.tsx`, and `app/sitemap.ts` back from
+   `@/lib/wordpress` to `approvedPosts` from `@/lib/approved-blog`.
+2. Remove `export const revalidate = 60;` and restore the static-only test in
+   `scripts/blog.test.cjs` (or simply `git revert` the live-sync commit).
+3. Run `npm run test:blog`, `npm run lint`, and `npm run build`, then redeploy.
