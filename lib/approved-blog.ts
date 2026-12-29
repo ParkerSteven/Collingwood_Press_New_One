@@ -1,8 +1,11 @@
-// Preserved historical Git-reviewed blog snapshot loader & shared types.
-// Public routes now use the authorized live WordPress service in lib/wordpress.ts.
-// Keep content/blog/*.json intact as a reviewed backup and rollback source.
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Bundle reviewed JSON at build time so every server route, including sitemap
+// revalidation, can use the same posts without a runtime filesystem dependency.
+declare const require: {
+    context(directory: string, recursive: boolean, pattern: RegExp): {
+        keys(): string[];
+        (key: string): ApprovedPost;
+    };
+};
 
 export type WordPressTerm = {
     id?: number;
@@ -61,13 +64,13 @@ export type ApprovedPost = {
     };
 };
 
-const directory = join(process.cwd(), 'content', 'blog');
+const files = require.context('../content/blog', false, /^\.\/[^/]+\.json$/);
 const seenIds = new Set<number>();
 
-export const approvedPosts: ApprovedPost[] = readdirSync(directory)
-    .filter(name => name.endsWith('.json'))
-    .map(name => {
-        const post: ApprovedPost = JSON.parse(readFileSync(join(directory, name), 'utf8'));
+export const approvedPosts: ApprovedPost[] = files.keys()
+    .map(key => {
+        const name = key.slice(2);
+        const post = files(key);
         if (name !== post.slug + '.json') {
             throw new Error(`Mismatched approved blog filename: ${name}`);
         }
