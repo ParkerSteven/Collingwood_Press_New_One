@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarDays, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
-import { decodeHTMLEntities } from '@/lib/util';
+import { decodeHTMLEntities, formatBlogDate } from '@/lib/util';
 import BlogBreadcrumbs from '@/components/sections/BlogBreadcrumbs';
 import HeroSection from '@/components/sections/HeroSection';
 import {
@@ -132,13 +132,6 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
     const totalPages = listResult ? Math.max(1, listResult.totalPages) : 1;
     const posts: WordPressPost[] = listResult ? listResult.posts : [];
-
-    const formatDate = (dateString: string): string => {
-        const parsed = new Date(dateString);
-        if (Number.isNaN(parsed.getTime())) return dateString;
-        const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-        return parsed.toLocaleDateString('en-US', options);
-    };
 
     // Prefer WordPress featured media; fall back to the first image in post content.
     const getImageUrl = (post: WordPressPost): string => {
@@ -293,7 +286,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
             "
                                         >
                                             <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#e96961]" />
-                                            {formatDate(post.date)}
+                                            {formatBlogDate(post.date)}
                                         </span>
 
                                         {/* TITLE */}

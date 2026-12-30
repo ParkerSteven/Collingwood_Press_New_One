@@ -153,7 +153,7 @@ function convertAccordionsToDetails(html) {
     (_m, _id, question, answer) => `<details><summary>${question.trim()}</summary><div>${answer.trim()}</div></details>`
   );
 
-  return result;
+  return transformFaqSections(result).html;
 }
 
 function cleanHTML(html, dropped = new Set()) {
@@ -213,8 +213,113 @@ function normalizeForMatch(text) {
     .replace(/[\u2018\u2019']/g, "'")
     .replace(/[\u201c\u201d"]/g, '"')
     .replace(/&#(?:8217|x2019);/gi, "'")
+    .replace(/^\s*\d+[.)]\s*/, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function transformFaqSections(html) {
+  const headingRegex = /<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+  const headings = [];
+  let match;
+  while ((match = headingRegex.exec(html)) !== null) {
+    headings.push({
+      level: Number(match[1]),
+      inner: match[2],
+      text: normalizeForMatch(match[2]),
+      start: match.index,
+      end: headingRegex.lastIndex,
+    });
+  }
+
+  const replacements = [];
+  const faqs = [];
+  const seen = new Set();
+  for (let sectionIndex = 0; sectionIndex < headings.length; sectionIndex++) {
+    const section = headings[sectionIndex];
+    if (!/^(?:faqs?|frequently asked questions)$/.test(section.text)) continue;
+
+    let sectionEndIndex = sectionIndex + 1;
+    while (
+      sectionEndIndex < headings.length &&
+      headings[sectionEndIndex].level > section.level
+    ) {
+      sectionEndIndex++;
+    }
+
+    for (let questionIndex = sectionIndex + 1; questionIndex < sectionEndIndex; questionIndex++) {
+      const questionHeading = headings[questionIndex];
+      if (questionHeading.level !== section.level + 1) continue;
+
+      let answerEndIndex = questionIndex + 1;
+      while (
+        answerEndIndex < sectionEndIndex &&
+        headings[answerEndIndex].level > questionHeading.level
+      ) {
+        answerEndIndex++;
+      }
+
+      const answerEnd = answerEndIndex < headings.length
+        ? headings[answerEndIndex].start
+        : html.length;
+      const answerHtml = html.slice(questionHeading.end, answerEnd);
+      const question = trimmedPlainText(questionHeading.inner);
+      const answer = trimmedPlainText(answerHtml);
+      const normalizedQuestion = normalizeForMatch(question);
+      if (
+        !question ||
+        !answer ||
+        !normalizedQuestion ||
+        seen.has(normalizedQuestion) ||
+        spam.test(`${question} ${answer}`)
+      ) {
+        continue;
+      }
+
+      seen.add(normalizedQuestion);
+      faqs.push({ question, answer });
+      replacements.push({
+        start: questionHeading.start,
+        end: answerEnd,
+        value: `<details><summary>${questionHeading.inner}</summary><div>${answerHtml}</div></details>`,
+      });
+    }
+    sectionIndex = sectionEndIndex - 1;
+  }
+
+  let transformed = html;
+  for (const replacement of replacements.reverse()) {
+    transformed =
+      transformed.slice(0, replacement.start) +
+      replacement.value +
+      transformed.slice(replacement.end);
+  }
+  return { html: transformed, faqs };
+}
+
+function normalizeFaqItems(value) {
+  const candidates = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object'
+      ? [value]
+      : [];
+  return candidates
+    .map((item) => ({
+      question: trimmedPlainText(item?.question ?? item?.faq_question ?? item?.title),
+      answer: trimmedPlainText(item?.answer ?? item?.faq_answer ?? item?.content),
+    }))
+    .filter((item) => item.question && item.answer && !spam.test(`${item.question} ${item.answer}`));
+}
+
+function getFaqFieldItems(post) {
+  return [
+    post?.faq,
+    post?.faqs,
+    post?.acf?.faq,
+    post?.acf?.faqs,
+    post?.meta?.faq,
+    post?.meta?.faqs,
+  ].flatMap(normalizeFaqItems);
 }
 
 function extractYoastBlockFaqs(rawHtml, cleanBodyHtml) {
@@ -398,6 +503,7 @@ function prepare(p, dropped) {
 
   const title = plainText(p.title.rendered);
   const excerpt = plainText(p.excerpt?.rendered || '');
+  const contentFaqs = transformFaqSections(p.content.rendered).faqs;
   const body = cleanHTML(p.content.rendered, dropped);
   const words = (title + ' ' + plainText(body)).normalize('NFKC');
   if (spam.test([p.slug, words, excerpt, p.content.rendered].join(' ')) ||
@@ -432,19 +538,20 @@ function prepare(p, dropped) {
   };
 
   if (yoast) prepared.yoast_head_json = yoast;
-  const faqs = extractVerifiedFaqs(p.content.rendered, body);
-  if (faqs.length > 0) {
-    prepared.faq = faqs;
-  } else if (Array.isArray(p.faq) && p.faq.length > 0) {
-    const visibleText = normalizeForMatch(body);
-    const verifiedExisting = p.faq
-      .map((item) => ({
-        question: trimmedPlainText(item?.question),
-        answer: trimmedPlainText(item?.answer),
-      }))
-      .filter((item) => item.question && item.answer && !spam.test(item.question + ' ' + item.answer) && visibleText.includes(normalizeForMatch(item.question)));
-    if (verifiedExisting.length > 0) prepared.faq = verifiedExisting;
+  const faqs = [
+    ...contentFaqs,
+    ...extractVerifiedFaqs(p.content.rendered, body),
+    ...getFaqFieldItems(p),
+  ];
+  const uniqueFaqs = [];
+  const seenFaqQuestions = new Set();
+  for (const item of faqs) {
+    const normalizedQuestion = normalizeForMatch(item.question);
+    if (!normalizedQuestion || seenFaqQuestions.has(normalizedQuestion)) continue;
+    seenFaqQuestions.add(normalizedQuestion);
+    uniqueFaqs.push(item);
   }
+  if (uniqueFaqs.length > 0) prepared.faq = uniqueFaqs;
 
   return prepared;
 }

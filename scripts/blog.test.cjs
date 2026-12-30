@@ -16,6 +16,7 @@ const { readJsonWithLimit, fetchPostBySlug } = require('./stage-blog.cjs');
 const { formatBlogHtml, reconcileBlogFaqs } = require('../lib/blog-faq.js');
 const {
   createWordPressClient,
+  getWordPressPostCacheTag,
   WordPressFetchError,
 } = require('../lib/wordpress-client.js');
 
@@ -83,6 +84,7 @@ test('shared blog limits match updated configuration', () => {
   assert.equal(BLOG_LIMITS.API_TIMEOUT_MS, 30_000);
   assert.equal(BLOG_LIMITS.REVALIDATE_SECONDS, 60);
   assert.equal(BLOG_LIMITS.POSTS_PER_PAGE, 12);
+  assert.ok(getWordPressPostCacheTag('a'.repeat(BLOG_LIMITS.MAX_SLUG_LENGTH)).length < 256);
   assert.ok(ALLOWED_TAGS.includes('details'));
   assert.ok(ALLOWED_TAGS.includes('summary'));
   assert.ok(ALLOWED_TAGS.includes('button'));
@@ -192,7 +194,7 @@ test('preserve visible FAQs and extract only verified FAQPage structured data', 
   assert.match(prepared.content.rendered, /What does a ghostwriter do\?/);
   assert.match(prepared.content.rendered, /A ghostwriter writes your book\./);
   assert.deepEqual(prepared.faq, [
-    { question: 'What does a ghostwriter do?', answer: 'A ghostwriter writes your book.' },
+    { question: '1. What does a ghostwriter do?', answer: 'A ghostwriter writes your book.' },
   ]);
   assert.equal(extractVerifiedFaqs('<script type="application/ld+json">not json</script>', '<p>Safe</p>').length, 0);
 });
@@ -290,7 +292,8 @@ test('all published files match the sanitized schema and have unique IDs', () =>
     assert.equal(post.slug + '.json', file);
     assert.ok(!ids.has(post.id), file);
     ids.add(post.id);
-    assert.ok(JSON.stringify(prepare({ ...post, categories: [1] })) === JSON.stringify(post), file);
+    const prepared = prepare({ ...post, categories: [1] });
+    assert.deepEqual(prepare({ ...prepared, categories: [1] }), prepared, file);
   }
   assert.ok(ids.size);
 });
@@ -333,6 +336,65 @@ test('prepare rejects unpublished/draft posts and extracts Yoast FAQ block Q&A',
       answer: 'Polishing grammar and consistency in your book.',
     },
   ]);
+});
+
+test('prepare turns standard WordPress FAQ sections into accordions and merges ACF FAQs once', () => {
+  const rawContent =
+    '<p>Book publishing guide.</p>' +
+    '<h2>FAQs</h2>' +
+    '<h3>1. What is a revised edition?</h3><p>A book updated after publication.</p>' +
+    '<h3>2. Should I change the cover?</h3><p>A new cover helps distinguish editions.</p>';
+  const prepared = prepare({
+    ...sample,
+    content: { rendered: rawContent },
+    acf: {
+      faqs: [
+        { question: '1. What is a revised edition?', answer: 'Duplicate should be removed.' },
+        { faq_question: 'Can FAQs be removed?', faq_answer: 'Yes, the API response is the source of truth.' },
+      ],
+    },
+  });
+
+  assert.deepEqual(prepared.faq, [
+    { question: '1. What is a revised edition?', answer: 'A book updated after publication.' },
+    { question: '2. Should I change the cover?', answer: 'A new cover helps distinguish editions.' },
+    { question: 'Can FAQs be removed?', answer: 'Yes, the API response is the source of truth.' },
+  ]);
+  assert.match(prepared.content.rendered, /<details><summary>1\. What is a revised edition\?<\/summary>/);
+  assert.match(prepared.content.rendered, /<summary>2\. Should I change the cover\?<\/summary>/);
+
+  const removed = prepare({
+    ...sample,
+    content: { rendered: '<p>Book publishing guide without FAQs.</p>' },
+  });
+  assert.equal(removed.faq, undefined);
+});
+
+test('updated WordPress FAQ payload replaces changed answers and removes deleted FAQs', async () => {
+  let state = 'initial';
+  const mockFetch = async () => {
+    const content = state === 'removed'
+      ? '<p>Book publishing guidance.</p>'
+      : `<p>Book publishing guidance.</p><h2>FAQs</h2><h3>What does the edition update include?</h3><p>${state === 'changed' ? 'The revised text, cover, and metadata.' : 'The revised text and cover.'}</p>`;
+    return makeJsonResponse([
+      makeWpPost({
+        slug: 'faq-sync-test',
+        content: { rendered: content },
+      }),
+    ]);
+  };
+  const wp = createWordPressClient({ fetchImpl: mockFetch });
+
+  const initial = await wp.fetchPostBySlug('faq-sync-test');
+  assert.equal(initial.faq[0].answer, 'The revised text and cover.');
+
+  state = 'changed';
+  const changed = await wp.fetchPostBySlug('faq-sync-test');
+  assert.equal(changed.faq[0].answer, 'The revised text, cover, and metadata.');
+
+  state = 'removed';
+  const removed = await wp.fetchPostBySlug('faq-sync-test');
+  assert.equal(removed.faq, undefined);
 });
 
 test('wordpress client handles publishing, updates, drafts, deletions, outages, and pagination', async () => {

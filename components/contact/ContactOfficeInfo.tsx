@@ -50,8 +50,8 @@ export default function ContactOfficeInfo() {
                                             <a href="https://www.google.com/maps/search/?api=1&query=The+Collingwood+Press+6777+Camp+Bowie+Blvd+Fort+Worth+TX+76116" target="_blank">
 
                                                 <p className="mt-1 font-sans text-sm leading-relaxed text-ink-soft">
-                                                    6777 Camp Bowie Blvd Ste. 125,
-                                                    Fort Worth, TX 76116
+                                                    6777 Camp Bowie Blvd,
+                                                    Fort Worth, TX 76116, United States
                                                 </p>
                                             </a>
 

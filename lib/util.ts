@@ -43,3 +43,27 @@ export const decodeHTMLEntities = (text = '') => {
 
     return text.replace(/&#x([0-9a-fA-F]+);|&#([0-9]+);|&[a-zA-Z]+;/g, decodeHtmlEntity);
 };
+
+export const formatBlogDate = (dateString: string): string => {
+    const datePart = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateString);
+    if (!datePart) {
+        return dateString;
+    }
+
+    const [, year, month, day] = datePart;
+    const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    if (
+        parsed.getUTCFullYear() !== Number(year) ||
+        parsed.getUTCMonth() !== Number(month) - 1 ||
+        parsed.getUTCDate() !== Number(day)
+    ) {
+        return dateString;
+    }
+
+    return parsed.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+    });
+};

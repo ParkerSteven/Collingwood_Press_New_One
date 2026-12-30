@@ -12,7 +12,7 @@ import {
     Sparkles,
     PhoneCall,
 } from 'lucide-react';
-import { decodeHTMLEntities } from '@/lib/util';
+import { decodeHTMLEntities, formatBlogDate } from '@/lib/util';
 import Container from '@/components/ui/Container';
 import BlogBreadcrumbs from '@/components/sections/BlogBreadcrumbs';
 import Button from '@/components/ui/Button';
@@ -35,17 +35,6 @@ type BlogSlugPageProps = {
 
 const plainText = (html = ''): string =>
     decodeHTMLEntities(html.replace(/<[^>]*>/g, '').trim());
-
-const formatDate = (dateString: string): string => {
-    try {
-        const parsed = new Date(dateString);
-        if (Number.isNaN(parsed.getTime())) return dateString;
-        const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-        return parsed.toLocaleDateString('en-US', options);
-    } catch {
-        return dateString;
-    }
-};
 
 const getImageUrl = (post: WordPressPost): string => {
     const featured = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
@@ -589,7 +578,7 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                                         <div className="flex flex-1 flex-col p-6">
                                             <span className="mb-3 flex items-center gap-1.5 text-xs text-ink-muted">
                                                 <CalendarDays className="h-3.5 w-3.5 text-[#E7665D]" />{' '}
-                                                {formatDate(relatedPost.date)}
+                                                {formatBlogDate(relatedPost.date)}
                                             </span>
                                             <h3 className="line-clamp-2 font-serif text-lg font-bold leading-snug text-ink transition-colors group-hover:text-[#E7665D]">
                                                 {plainText(relatedPost.title.rendered)}

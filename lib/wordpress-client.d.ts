@@ -47,6 +47,7 @@ export const WP_ORIGIN: string;
 export const WP_POSTS_ENDPOINT: string;
 export const WP_EMBED_PARAM: string;
 export const WP_FIELDS_PARAM: string;
+export function getWordPressPostCacheTag(slug: string): string;
 
 export function readResponseJsonWithLimit(response: Response, maxBytes?: number): Promise<unknown>;
 export function buildPostsUrl(params?: Record<string, string | number | undefined | null>): URL;

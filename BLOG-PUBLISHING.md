@@ -10,13 +10,27 @@ and `scripts/blog-policy.cjs`).
 
 ```text
 WordPress CMS -> WP REST API (status=publish) -> Server-side validation &
-sanitize-html -> Next.js Data Cache (revalidate: 60s) -> /blogs/, /blogs/[slug]/,
-metadata, related posts, and /sitemap.xml
+sanitize-html -> tagged Next.js Data Cache (revalidate: 60s) -> /blogs/,
+/blogs/[slug]/, metadata, related posts, and /sitemap.xml
 ```
 
-- **Time-based revalidation is request-driven:** Next.js refreshes cached blog
-  responses after `60` seconds on subsequent incoming requests (it does not
-  guarantee an exact wall-clock 60-second publishing deadline).
+- **WordPress endpoint:** `https://collingwoodblogs.hambonepublishers.com/wp-json/wp/v2/posts`.
+  The server-side client requests post content, featured media, terms, Yoast
+  metadata, and the optional `faq`, `faqs`, `acf`, and `meta` REST fields.
+- **Automatic webhook invalidation:** Configure a WordPress post create/update/
+  trash/status-change webhook to `POST
+  https://www.thecollingwoodpress.com/api/wordpress/revalidate/`. Send the
+  current post slug as `{"slug":"article-slug"}` (or `{"post":{"slug":"article-slug"}}`)
+  and set `Authorization: Bearer <WORDPRESS_REVALIDATION_SECRET>`. Set that
+  secret as a server-only environment variable on the Next.js hosting
+  environment; use a long random value and never expose it to browser code.
+  The handler invalidates the post, blog listing, all tagged WordPress data,
+  and `/sitemap.xml`. The same hook should fire for unpublishing and deletion
+  so previously cached pages are invalidated and the route can return `404`.
+- **Time-based fallback:** Next.js Data Cache and the article, listing, and
+  sitemap route caches revalidate every `60` seconds on the next request.
+  This is a fallback if the webhook is unavailable, not an exact wall-clock
+  publishing deadline.
 - **Dynamic slugs:** `dynamicParams = true` allows newly published WordPress
   slugs to render immediately without rebuilding or manual route generation.
 - **Drafts, unpublishes, and deletions:** Only `status=publish` posts are
@@ -58,13 +72,31 @@ metadata, related posts, and /sitemap.xml
 - **SEO & FAQ safety:**
   - Strips Yoast `robots` (`noindex`), `og_url`, `og_site_name`, and raw
     `schema`; upgrades `http://` to `https://` strictly on the trusted media host.
-  - `lib/blog-faq.js` reconciles `post.content.rendered` and `post.faq` so
-    visible HTML FAQs are preserved, `post.faq`-only entries render safely after
-    the Conclusion, duplicates are suppressed, and `FAQPage` JSON-LD only emits
-    accessible Q&A pairs.
-  - Note: If a WordPress FAQ plugin stores FAQs outside `content.rendered` and
-    does not expose them through the REST API (`acf`/`meta`/inline `FAQPage`
-    JSON-LD), expose them via a read-only WP REST field before they can sync.
+  - FAQ Q&A is read from standard FAQ headings in `content.rendered`, inline
+    Yoast FAQ blocks/FAQPage data, or exposed `faq`/`faqs`/`acf`/`meta` fields.
+    Standard question headings are rendered as the article's native
+    `<details>/<summary>` accordions; field-only FAQs use the existing FAQ
+    accordion section.
+  - The rendered FAQ data is deduplicated and is the sole source for the
+    separate FAQPage JSON-LD. Removing FAQs from the current published REST
+    response removes both visible FAQ entries and their schema. BreadcrumbList
+    and BlogPosting remain separate.
+  - If a WordPress FAQ plugin stores FAQs outside `content.rendered`, register
+    its fields for the public post REST response (for example ACF REST support
+    or a read-only `faq` field) so the server client can retrieve them.
+
+## Deployment checklist
+
+1. Add `WORDPRESS_REVALIDATION_SECRET` to the Next.js hosting environment. The
+   same secret must be configured as the webhook's Bearer token.
+2. Configure the WordPress webhook for published post edits and publish,
+   unpublish, trash, and delete status changes. Send a POST JSON body with the
+   post's current slug and do not follow redirects to a different host.
+3. Confirm the hosting platform supports Next.js 14 route handlers,
+   `revalidateTag`, `revalidatePath`, and persistent ISR/Data Cache. If a
+   separate CDN caches HTML beyond Next.js, configure it to honor purge/
+   revalidation responses or set its HTML TTL no longer than the 60-second
+   fallback.
 
 ## Shared limits (`BLOG_LIMITS` in `scripts/blog-policy.cjs`)
 
