@@ -674,7 +674,7 @@ export default function AILLMResourcesPage() {
 
                             <div className="mt-8 text-center">
                                 <Link
-                                    href="/about-us#team"
+                                    href="/about-us/#publishing-team"
                                     className="inline-flex items-center gap-2 rounded-lg bg-[#E7665D] px-7 py-3.5 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#D8574E]"
                                 >
                                     Meet Our Publishing Team

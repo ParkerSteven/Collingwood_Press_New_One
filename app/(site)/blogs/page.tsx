@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarDays, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { decodeHTMLEntities } from '@/lib/util';
+import BlogBreadcrumbs from '@/components/sections/BlogBreadcrumbs';
 import HeroSection from '@/components/sections/HeroSection';
 import {
     BLOGS_PER_PAGE,
@@ -157,6 +158,15 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
             <main className="min-h-screen bg-[#faf8f5] text-[#18233a]">
                 <HeroSection
                     className="about-hero-gradient relative overflow-hidden paper-grain pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-white/10 text-white"
+                    topContent={
+                        <BlogBreadcrumbs
+                            currentTitle="Blog"
+                            currentUrl={`https://www.thecollingwoodpress.com/blogs/${currentPage > 1 ? `?page=${currentPage}` : ''}`}
+                            isBlogIndex
+                            variant="hero"
+                            className="text-left"
+                        />
+                    }
                     eyebrow="The Collingwood Press Journal"
                     title="Stories, Ideas &"
                     highlightText="Publishing Insights."

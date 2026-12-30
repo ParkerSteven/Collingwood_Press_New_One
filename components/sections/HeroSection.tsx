@@ -37,6 +37,7 @@ interface HeroSectionProps {
     secondButtonText?: string;
     buttons?: HeroButton[];
     guarantees?: HeroGuarantee[];
+    topContent?: ReactNode;
     children?: ReactNode;
     titleSuffix?: string;
     button?: boolean
@@ -77,6 +78,7 @@ export default function HeroSection({
     firstButtonText = "Get a Marketing Quote",
     secondButtonText = "Schedule a Consultation",
     guarantees = defaultGuarantees,
+    topContent,
     titleSuffix = "",
     children,
     button
@@ -89,6 +91,7 @@ export default function HeroSection({
             <div className="absolute bottom-10 -right-20 w-96 h-96 rounded-full bg-[#1877F2]/10 blur-3xl pointer-events-none" />
 
             <Container className="relative z-10">
+                {topContent}
                 <div className="mx-auto flex w-full max-w-6xl flex-col items-center text-center">
 
                     {/* Eyebrow Animation */}

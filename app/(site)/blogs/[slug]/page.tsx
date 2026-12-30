@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { decodeHTMLEntities } from '@/lib/util';
 import Container from '@/components/ui/Container';
+import BlogBreadcrumbs from '@/components/sections/BlogBreadcrumbs';
 import Button from '@/components/ui/Button';
 import BlogArticleActions from '@/components/sections/BlogArticleSections';
 import Image from 'next/image';
@@ -369,6 +370,12 @@ export default async function BlogPostPage({ params }: BlogSlugPageProps) {
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1d2b4f]/60 via-[#0d1527] to-[#070b14] pointer-events-none" />
 
                     <Container className="relative z-10 max-w-4xl">
+                        <BlogBreadcrumbs
+                            currentTitle={title}
+                            currentUrl={canonicalUrl}
+                            variant="hero"
+                        />
+
                         {/* Category Badge */}
                         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E7665D]/30 bg-[#E7665D]/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#F08A82]">
                             <BookOpen className="h-3.5 w-3.5" />

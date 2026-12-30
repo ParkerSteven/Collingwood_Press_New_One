@@ -44,12 +44,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let blogPosts: MetadataRoute.Sitemap = [];
     try {
         const posts = await fetchSitemapPosts();
-        blogPosts = posts.map(post => ({
-            url: withTrailingSlash('/blogs/' + post.slug),
-            lastModified: new Date(post.modified || post.date),
-            changeFrequency: 'weekly',
-            priority: 0.7,
-        }));
+        blogPosts = posts
+            .filter(post => post.slug !== 'the-wrong-edition-of-the-book-hurts-sales')
+            .map(post => ({
+                url: withTrailingSlash('/blogs/' + post.slug),
+                lastModified: new Date(post.modified || post.date),
+                changeFrequency: 'weekly',
+                priority: 0.7,
+            }));
     } catch (error) {
         console.error('[sitemap] Unable to fetch live WordPress posts:', error);
     }

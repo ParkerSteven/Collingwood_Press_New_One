@@ -69,7 +69,7 @@ export default function AuthorBrandingSection() {
                             {/* CTA */}
                             <div className="pt-2">
                                 <Button
-                                    href="/contact-us/#manuscript-reviewave questions"
+                                    href="/contact-us/#manuscript-review"
                                     variant="primary"
                                     size="lg"
                                 >

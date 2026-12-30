@@ -198,7 +198,7 @@ export default function MarketingPackagesSection() {
                 {/* CTA BUTTON */}
                 <div className="text-center">
                     <Button
-                        href="/contact-us/#manuscript-reviewave questions"
+                        href="/contact-us/#manuscript-review"
                         variant="primary"
                         size="lg"
                     >
