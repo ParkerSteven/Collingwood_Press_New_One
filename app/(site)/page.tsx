@@ -12,6 +12,7 @@ import { faqs, stats } from "@/lib/data";
 import HomeBlogs from "@/components/sections/HomeBlogs";
 import BookCarousel from "@/components/sections/BookCovers";
 import type { Metadata } from "next";
+import { homeJsonLd } from "@/lib/schemas";
 export const metadata: Metadata = {
   title:
     "Trusted Book Publishing Company | The Collingwood Press",
@@ -229,103 +230,6 @@ export const metadata: Metadata = {
 // };
 
 
-
-
-const siteSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://www.thecollingwoodpress.com/#website",
-      name: "The Collingwood Press",
-      url: "https://www.thecollingwoodpress.com/",
-      publisher: {
-        "@type": "Organization",
-        "@id": "https://www.thecollingwoodpress.com/#organization",
-        name: "The Collingwood Press",
-        legalName: "Hambone Publishers LLC",
-        url: "https://www.thecollingwoodpress.com/",
-        logo: "https://www.thecollingwoodpress.com/_next/image/?url=%2FCollingwood-Logo.webp&w=640&q=75&dpl=dpl_4zhARpbVqWZBLqMU6jGdVxQrFYrv",
-        description:
-          "The Collingwood Press provides full-service book publishing with professional writing, senior editorial support, original cover design, and worldwide marketing and distribution.",
-        telephone: "+1-936-223-3644",
-        email: "contact@thecollingwoodpress.com",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "6777 Camp Bowie Blvd",
-          addressLocality: "Fort Worth",
-          addressRegion: "Texas",
-          postalCode: "76116",
-          addressCountry: {
-            "@type": "Country",
-            name: "US",
-          },
-        },
-      },
-    },
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://www.thecollingwoodpress.com/#localbusiness",
-      name: "The Collingwood Press",
-      url: "https://www.thecollingwoodpress.com/",
-      image:
-        "https://www.thecollingwoodpress.com/_next/image/?url=%2FCollingwood-Logo.webp&w=640&q=75&dpl=dpl_4zhARpbVqWZBLqMU6jGdVxQrFYrv",
-      logo: "https://www.thecollingwoodpress.com/_next/image/?url=%2FCollingwood-Logo.webp&w=640&q=75&dpl=dpl_4zhARpbVqWZBLqMU6jGdVxQrFYrv",
-      description:
-        "The Collingwood Press provides full-service book publishing, ghostwriting, editing, book design, marketing, audiobook production, and distribution support for authors.",
-      foundingDate: "2009",
-      telephone: "+1-936-223-3644",
-      email: "contact@thecollingwoodpress.com",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "6777 Camp Bowie Blvd",
-        addressLocality: "Fort Worth",
-        addressRegion: "Texas",
-        postalCode: "76116",
-        addressCountry: {
-          "@type": "Country",
-          name: "US",
-        },
-      },
-      areaServed: "Worldwide",
-      parentOrganization: {
-        "@type": "Organization",
-        "@id": "https://www.thecollingwoodpress.com/#organization",
-        name: "The Collingwood Press",
-        legalName: "Hambone Publishers LLC",
-        url: "https://www.thecollingwoodpress.com/",
-        logo: "https://www.thecollingwoodpress.com/_next/image/?url=%2FCollingwood-Logo.webp&w=640&q=75&dpl=dpl_4zhARpbVqWZBLqMU6jGdVxQrFYrv",
-        description:
-          "The Collingwood Press provides full-service book publishing with professional writing, senior editorial support, original cover design, and worldwide marketing and distribution.",
-        telephone: "+1-936-223-3644",
-        email: "contact@thecollingwoodpress.com",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "6777 Camp Bowie Blvd",
-          addressLocality: "Fort Worth",
-          addressRegion: "Texas",
-          postalCode: "76116",
-          addressCountry: {
-            "@type": "Country",
-            name: "US",
-          },
-        },
-      },
-      knowsAbout: [
-        "Book publishing",
-        "Ghostwriting",
-        "Book editing",
-        "Book cover design",
-        "Book interior formatting and typesetting",
-        "Book marketing and publicity",
-        "Audiobook production",
-        "Book distribution",
-      ],
-    },
-  ],
-};
-
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -382,7 +286,7 @@ export default function Home() {
         id="homepage-site-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(siteSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <script

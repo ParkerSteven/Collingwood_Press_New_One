@@ -207,7 +207,6 @@ export default function PrivacyChoicesPage() {
               </section>
             </AnimatedReveal>
           </div>
-
           {/* Contact Us */}
           <div className="mt-16 pt-12 border-t border-line">
             <AnimatedReveal y={18} duration={0.55} amount={0.1} className="text-center">
