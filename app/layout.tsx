@@ -127,8 +127,31 @@ export default function RootLayout({
             >
               Staging · Forms disabled
             </div>
-            <Script id="staging-forms" strategy="afterInteractive">
+            <Script id="staging-guard" strategy="afterInteractive">
               {`
+                // WordPress may return absolute URLs, including on client-side transitions.
+                (function () {
+                  function keepLocal(link) {
+                    if (link.hostname === "www.thecollingwoodpress.com" ||
+                        link.hostname === "thecollingwoodpress.com") {
+                      link.href = location.origin + link.pathname + link.search + link.hash;
+                    }
+                  }
+                  function scan(node) {
+                    if (node.nodeType !== 1) return;
+                    if (node.matches("a[href]")) keepLocal(node);
+                    node.querySelectorAll("a[href]").forEach(keepLocal);
+                  }
+                  scan(document.body);
+                  new MutationObserver(function (changes) {
+                    changes.forEach(function (change) {
+                      if (change.type === "attributes") keepLocal(change.target);
+                      else change.addedNodes.forEach(scan);
+                    });
+                  }).observe(document.body, {
+                    childList: true, subtree: true, attributeFilter: ["href"]
+                  });
+                })();
                 document.addEventListener("submit", function (event) {
                   event.preventDefault();
                   event.stopImmediatePropagation();
