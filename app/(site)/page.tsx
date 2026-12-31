@@ -350,10 +350,28 @@ export default function Home() {
         fetchPriority="high"
       />
       <main>
-        <Hero className="hero-section-background"
-          firstButtonText="Get a Free Publishing Consultation"
-          secondButtonText="Talk to a Senior Editor"
-        />
+        <div className="relative">
+          <p
+            data-new-year="2027"
+            className="pointer-events-none absolute inset-x-0 top-8 z-20 mx-auto flex max-w-content items-center justify-center gap-2 px-4 text-[#F2D6A0] sm:justify-start sm:gap-3 sm:px-8 lg:top-14 lg:px-12"
+          >
+            <span className="text-xs font-medium tracking-[0.2em] sm:text-[13px]">2027</span>
+            <svg aria-hidden="true" viewBox="0 0 42 18" className="h-[18px] w-8 sm:w-[42px]">
+              <path d="M0 9h12m18 0h12" stroke="currentColor" opacity=".55" />
+              <path d="M21 0C22 7 23 8 28 9C23 10 22 11 21 18C20 11 19 10 14 9C19 8 20 7 21 0Z" fill="currentColor" />
+            </svg>
+            <span
+              className="text-base italic leading-6 text-[#F9E8C7] sm:text-[19px]"
+              style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+            >
+              Here’s to your next chapter.
+            </span>
+          </p>
+          <Hero className="hero-section-background"
+            firstButtonText="Get a Free Publishing Consultation"
+            secondButtonText="Talk to a Senior Editor"
+          />
+        </div>
         <StatBar stats={stats} />
         <PlatformLogos />
         <Testimonials />
