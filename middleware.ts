@@ -22,6 +22,18 @@ const redirects: Record<string, string> = {
 };
 
 export function middleware(request: NextRequest) {
+  const isStaging =
+    process.env.VERCEL_ENV !== "production" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "staging";
+
+  // Keep the review site read-only, including the lead and revalidation APIs.
+  if (isStaging && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    return NextResponse.json(
+      { error: "Submissions are disabled on staging." },
+      { status: 405, headers: { Allow: "GET, HEAD, OPTIONS" } },
+    );
+  }
+
   const pathname = request.nextUrl.pathname;
   const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
   const destination = redirects[normalizedPathname];
@@ -47,7 +59,21 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (isStaging) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    response.headers.set(
+      "Content-Security-Policy",
+      [
+        "script-src 'self' 'unsafe-inline' https://vercel.live",
+        "connect-src 'self' https://vercel.live wss://*.pusher.com",
+        "form-action 'none'",
+        "frame-src 'self' https://vercel.live",
+        "object-src 'none'",
+      ].join("; "),
+    );
+  }
+  return response;
 }
 
 export const config = {
