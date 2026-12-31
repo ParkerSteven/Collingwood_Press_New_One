@@ -207,8 +207,8 @@ export default function TermsAndConditionsPage() {
                     className="text-[#E7665D]"
                   />
                   <span>
-                    6777 Camp Bowie Blvd Ste. 125,
-                    Fort Worth, TX 76116
+                    6777 Camp Bowie Blvd,
+                    Fort Worth, TX 76116, United States
                   </span>
                 </div>
 

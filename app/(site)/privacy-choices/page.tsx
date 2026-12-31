@@ -247,8 +247,8 @@ export default function PrivacyChoicesPage() {
                 <div className="flex items-center gap-2 text-center">
                   <MapPin size={16} className="text-[#E7665D] shrink-0" />
                   <span>
-                    6777 Camp Bowie Blvd Ste. 125,
-                    Fort Worth, TX 76116
+                    6777 Camp Bowie Blvd,
+                    Fort Worth, TX 76116, United States
                   </span>
                 </div>
               </div>
