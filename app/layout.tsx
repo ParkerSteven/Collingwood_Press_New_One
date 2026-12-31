@@ -84,6 +84,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isStaging =
+    process.env.VERCEL_ENV !== "production" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "staging";
   const gtmId = process.env.NEXT_PUBLIC_GTAG_ID ?? "G-2TTE16DC3Z";
   return (
     <html
@@ -107,60 +110,92 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased text-ink bg-paper selection:bg-coral selection:text-white">
 
-        <Script
-          id="trustpilot-bootstrap"
-          src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js"
-          strategy="lazyOnload"
-        />
+        {isStaging ? (
+          <>
+            <div
+              id="staging-notice"
+              role="status"
+              className="fixed bottom-3 left-3 pointer-events-none rounded-md shadow-md print:hidden"
+              style={{
+                zIndex: 2147483646,
+                background: "#16233F",
+                color: "#fff",
+                padding: "6px 12px",
+                font: "600 12px/1.5 system-ui, sans-serif",
+                borderLeft: "3px solid #C79A4B",
+              }}
+            >
+              Staging · Forms disabled
+            </div>
+            <Script id="staging-forms" strategy="afterInteractive">
+              {`
+                document.addEventListener("submit", function (event) {
+                  event.preventDefault();
+                  event.stopImmediatePropagation();
+                  const notice = document.getElementById("staging-notice");
+                  if (notice) notice.textContent = "Staging · Nothing was sent";
+                }, true);
+              `}
+            </Script>
+          </>
+        ) : (
+          <>
+            <Script
+              id="trustpilot-bootstrap"
+              src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js"
+              strategy="lazyOnload"
+            />
 
-        {/* Meta Pixel */}
-        <Script id="facebook-pixel" strategy="afterInteractive">
-          {`
-            !function(f)
-            {if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[]}
-            (window);
+            {/* Meta Pixel */}
+            <Script id="facebook-pixel" strategy="afterInteractive">
+              {`
+                !function(f)
+                {if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                n.queue=[]}
+                (window);
 
-            fbq('init', '905102058883202');
-            fbq('track', 'PageView');
-          `}
-        </Script>
-        <Script
-          id="facebook-pixel-library"
-          src="https://connect.facebook.net/en_US/fbevents.js"
-          strategy="lazyOnload"
-        />
+                fbq('init', '905102058883202');
+                fbq('track', 'PageView');
+              `}
+            </Script>
+            <Script
+              id="facebook-pixel-library"
+              src="https://connect.facebook.net/en_US/fbevents.js"
+              strategy="lazyOnload"
+            />
 
-        {/* Google Tag */}
-        <Script
-          id="google-tag-library"
-          async
-          src={`https://www.googletagmanager.com/gtag/js?id=${gtmId}`}
-          strategy="lazyOnload"
-        />
+            {/* Google Tag */}
+            <Script
+              id="google-tag-library"
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${gtmId}`}
+              strategy="lazyOnload"
+            />
 
-        {/* Google Analytics */}
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${gtmId}');
-            if ('${gtmId}' !== '${GOOGLE_ANALYTICS_ID}') {
-              gtag('config', '${GOOGLE_ANALYTICS_ID}');
-            }
-          `}
-        </Script>
+            {/* Google Analytics */}
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gtmId}');
+                if ('${gtmId}' !== '${GOOGLE_ANALYTICS_ID}') {
+                  gtag('config', '${GOOGLE_ANALYTICS_ID}');
+                }
+              `}
+            </Script>
 
-        {/* Mailmunch */}
-        <Script
-          src="//a.mailmunch.co/app/v1/site.js"
-          id="mailmunch-script"
-          data-mailmunch-site-id="1103682"
-          strategy="lazyOnload"
-        />
+            {/* Mailmunch */}
+            <Script
+              src="//a.mailmunch.co/app/v1/site.js"
+              id="mailmunch-script"
+              data-mailmunch-site-id="1103682"
+              strategy="lazyOnload"
+            />
+          </>
+        )}
 
         {/* Sticky Social Sidebar */}
         <StickySocialStripLeft />
@@ -168,11 +203,15 @@ export default function RootLayout({
         {/* Website Pages */}
         <PopupProvider>
           {children}
-          <ChatWidgetManager />
-          <AdTrackingCapture />
-          <AnalyticsManager />
-          <Clarity />
-          <SpeedInsights />
+          {!isStaging && (
+            <>
+              <ChatWidgetManager />
+              <AdTrackingCapture />
+              <AnalyticsManager />
+              <Clarity />
+              <SpeedInsights />
+            </>
+          )}
         </PopupProvider>
       </body>
     </html>
