@@ -13,7 +13,7 @@ const blogPosts = [
         title: "Book editing guide 2026: stages, costs, and how to hire",
         description:
             "Learn the 5 book editing stages in order, what each costs in 2026, and how to hire the right editor, with checklists for novels, memoirs, and nonfiction.",
-        href: "https://www.thecollingwoodpress.com/blogs/book-editing-guide/",
+        href: "/blogs/book-editing-guide/",
     },
     {
         number: "02",
@@ -22,7 +22,7 @@ const blogPosts = [
         title: "How to Publish a Book in 2026: Complete Process & Costs",
         description:
             "Learn how to publish a book in 2026 with real costs, timelines, and publishing paths.",
-        href: "https://www.thecollingwoodpress.com/blogs/how-to-publish-a-book-complete-guide/",
+        href: "/blogs/how-to-publish-a-book-complete-guide/",
     },
     {
         number: "03",
@@ -31,7 +31,7 @@ const blogPosts = [
         title: "Book Marketing in 2026: Costs & Strategies to Sell Books",
         description:
             "Plan, budget and launch with a proven book marketing process. Costs, timelines, checklists and strategies for self published and traditionally published authors.",
-        href: "https://www.thecollingwoodpress.com/blogs/book-marketing-guide/",
+        href: "/blogs/book-marketing-guide/",
     },
     {
         number: "04",
@@ -40,7 +40,7 @@ const blogPosts = [
         title: "Book Ghostwriting Guide 2026: Cost, Process & Publishing",
         description:
             "Book ghostwriting guide 2026 covering costs, timelines, contracts, and publishing steps before hiring a professional ghostwriter.",
-        href: "https://www.thecollingwoodpress.com/blogs/book-ghostwriting-guide/",
+        href: "/blogs/book-ghostwriting-guide/",
     },
     {
         number: "05",
@@ -49,7 +49,7 @@ const blogPosts = [
         title: "How Long Does It Take to Publish a Book? 2026 Timeline",
         description:
             "How Long Does It Take to Publish a Book? Check 2026 timelines for self publishing, traditional publishing, Amazon KDP, and every major step.",
-        href: "https://www.thecollingwoodpress.com/blogs/how-long-does-it-take-to-publish-a-book/",
+        href: "/blogs/how-long-does-it-take-to-publish-a-book/",
     },
     {
         number: "06",
@@ -58,7 +58,7 @@ const blogPosts = [
         title: "Self Publishing Checklist 2026: 46 Steps to Launch Your Book",
         description:
             "A complete self publishing checklist for 2026. Follow 46 steps and publish your book on Amazon KDP and beyond.",
-        href: "https://www.thecollingwoodpress.com/blogs/self-publishing-checklist/",
+        href: "/blogs/self-publishing-checklist/",
     },
 ];
 
