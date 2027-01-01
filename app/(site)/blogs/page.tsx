@@ -12,6 +12,7 @@ import {
     type BlogListResult,
     type WordPressPost,
 } from '@/lib/wordpress';
+import { blogsBreadcrumbSchema, blogsCollectionPageSchema, blogsOrganizationSchema, blogsProfessionalServiceSchema, blogsWebsiteSchema } from '@/lib/schemas';
 
 export const revalidate = 60;
 
@@ -416,6 +417,46 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                     </div>
                 </section>
             </main>
+
+            <script
+                id="blogs-organization-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(blogsOrganizationSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="blogs-website-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(blogsWebsiteSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="blogs-professional-service-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(blogsProfessionalServiceSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="blogs-collection-page-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(blogsCollectionPageSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="blogs-breadcrumb-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(blogsBreadcrumbSchema).replace(/</g, "\\u003c"),
+                }}
+            />
         </>
     );
 }

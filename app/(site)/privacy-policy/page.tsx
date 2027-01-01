@@ -10,6 +10,13 @@ import {
 import Container from "@/components/ui/Container";
 import Eyebrow from "@/components/ui/Eyebrow";
 import AnimatedReveal from "@/components/ui/AnimatedReveal";
+import {
+  privacyPolicyOrganizationSchema,
+  privacyPolicyWebsiteSchema,
+  privacyPolicyProfessionalServiceSchema,
+  privacyPolicyWebPageSchema,
+  privacyPolicyBreadcrumbSchema
+} from "@/lib/schemas";
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.thecollingwoodpress.com/privacy-policy/' },
@@ -382,6 +389,46 @@ export default function PrivacyPolicyPage() {
 
         </Container>
       </main>
+
+      <script
+        id="privacypolicy-organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicyOrganizationSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacypolicy-website-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicyWebsiteSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacypolicy-professional-service-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicyProfessionalServiceSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacypolicy-webpage-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicyWebPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacypolicy-breadcrumb-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicyBreadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
     </>
   );
 }

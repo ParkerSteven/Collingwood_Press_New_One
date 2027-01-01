@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -17,9 +16,16 @@ import {
     CheckCircle2,
     Mail,
 } from "lucide-react";
-
 import Container from "@/components/ui/Container";
 import HeroSection from "@/components/sections/HeroSection";
+import {
+    aiLlmResourcesOrganizationSchema,
+    aiLlmResourcesWebsiteSchema,
+    aiLlmResourcesProfessionalServiceSchema,
+    aiLlmResourcesWebPageSchema,
+    aiLlmResourcesBreadcrumbSchema
+} from "@/lib/schemas";
+
 
 export const metadata: Metadata = {
     alternates: { canonical: 'https://www.thecollingwoodpress.com/ai-and-llm-resources/' },
@@ -815,6 +821,46 @@ export default function AILLMResourcesPage() {
                     </Container>
                 </section>
             </main>
+
+            <script
+                id="ai-llm-resources-organization-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aiLlmResourcesOrganizationSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="ai-llm-resources-website-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aiLlmResourcesWebsiteSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="ai-llm-resources-professional-service-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aiLlmResourcesProfessionalServiceSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="ai-llm-resources-webpage-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aiLlmResourcesWebPageSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="ai-llm-resources-breadcrumb-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(aiLlmResourcesBreadcrumbSchema).replace(/</g, "\\u003c"),
+                }}
+            />
         </>
 
     );

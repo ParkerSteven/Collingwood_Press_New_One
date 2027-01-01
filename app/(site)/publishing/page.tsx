@@ -9,6 +9,7 @@ import PublishingAdvantages from "@/components/publishing/PublishingAdvantages";
 import RelatedAuthorServices from "@/components/publishing/RelatedAuthorServices";
 import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
+import { publishingBreadcrumbSchema, publishingFaqSchema, publishingOrganizationSchema, publishingProfessionalServiceSchema, publishingServiceSchema, publishingWebPageSchema, publishingWebsiteSchema } from "@/lib/schemas";
 
 export const metadata: Metadata = {
     alternates: {
@@ -21,146 +22,146 @@ export const metadata: Metadata = {
 };
 
 // Publishing Page Schema
-const publishingPageSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-        {
-            "@type": "WebPage",
-            "@id": "https://www.thecollingwoodpress.com/publishing/#webpage",
-            url: "https://www.thecollingwoodpress.com/publishing/",
-            name: "Book Publishing Services for First-Time Authors | The Collingwood Press",
-            description:
-                "Turn your manuscript into a published book with our book publishing services, including formatting, cover design, ISBN, Amazon KDP, and global distribution.",
-            isPartOf: {
-                "@type": "WebSite",
-                "@id": "https://www.thecollingwoodpress.com/#website",
-            },
-            about: {
-                "@id": "https://www.thecollingwoodpress.com/publishing/#service",
-            },
-            mainEntity: {
-                "@id": "https://www.thecollingwoodpress.com/publishing/#service",
-            },
-            breadcrumb: {
-                "@id": "https://www.thecollingwoodpress.com/publishing/#breadcrumb",
-            },
-            inLanguage: "en-US",
-        },
-        {
-            "@type": "BreadcrumbList",
-            "@id": "https://www.thecollingwoodpress.com/publishing/#breadcrumb",
-            itemListElement: [
-                {
-                    "@type": "ListItem",
-                    position: 1,
-                    name: "Home",
-                    item: "https://www.thecollingwoodpress.com/",
-                },
-                {
-                    "@type": "ListItem",
-                    position: 2,
-                    name: "Publishing",
-                    item: "https://www.thecollingwoodpress.com/publishing/",
-                },
-            ],
-        },
-        {
-            "@type": "Service",
-            "@id": "https://www.thecollingwoodpress.com/publishing/#service",
-            name: "Book Publishing Services",
-            alternateName: [
-                "Self-Publishing Services",
-                "Amazon Book Publishing",
-            ],
-            serviceType: "Book Publishing",
-            url: "https://www.thecollingwoodpress.com/publishing/",
-            description:
-                "The Collingwood Press provides book publishing services that take an author's finished manuscript from final draft to published book. Each author works with a dedicated project manager through every step: manuscript review, a publishing strategy built around the author's chosen platforms, professional formatting to industry standards for print and digital, and full setup and quality checks until the book goes live. Books are published in ebook, paperback, and hardcover formats on platforms including Amazon KDP and Barnes & Noble. The team also publishes children's picture books, turning finished illustrations into shelf-ready layouts. Authors receive all their files, full platform access, and keep complete ownership and control of their book.",
-            provider: {
-                "@type": "LocalBusiness",
-                "@id": "https://www.thecollingwoodpress.com/#organization",
-            },
-            areaServed: {
-                "@type": "Country",
-                name: "United States",
-            },
-            audience: {
-                "@type": "Audience",
-                audienceType:
-                    "Authors with finished manuscripts, self-publishing authors, and children's book authors",
-            },
-            hasOfferCatalog: {
-                "@type": "OfferCatalog",
-                name: "Book Publishing Services",
-                itemListElement: [
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Manuscript Review",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Publishing Platform Strategy",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Book Formatting",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Amazon KDP Publishing",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Ebook Publishing",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Paperback & Hardcover Publishing",
-                        },
-                    },
-                    {
-                        "@type": "Offer",
-                        itemOffered: {
-                            "@type": "Service",
-                            name: "Children's Book Publishing",
-                        },
-                    },
-                ],
-            },
-        },
-    ],
-};
+// const publishingPageSchema = {
+//     "@context": "https://schema.org",
+//     "@graph": [
+//         {
+//             "@type": "WebPage",
+//             "@id": "https://www.thecollingwoodpress.com/publishing/#webpage",
+//             url: "https://www.thecollingwoodpress.com/publishing/",
+//             name: "Book Publishing Services for First-Time Authors | The Collingwood Press",
+//             description:
+//                 "Turn your manuscript into a published book with our book publishing services, including formatting, cover design, ISBN, Amazon KDP, and global distribution.",
+//             isPartOf: {
+//                 "@type": "WebSite",
+//                 "@id": "https://www.thecollingwoodpress.com/#website",
+//             },
+//             about: {
+//                 "@id": "https://www.thecollingwoodpress.com/publishing/#service",
+//             },
+//             mainEntity: {
+//                 "@id": "https://www.thecollingwoodpress.com/publishing/#service",
+//             },
+//             breadcrumb: {
+//                 "@id": "https://www.thecollingwoodpress.com/publishing/#breadcrumb",
+//             },
+//             inLanguage: "en-US",
+//         },
+//         {
+//             "@type": "BreadcrumbList",
+//             "@id": "https://www.thecollingwoodpress.com/publishing/#breadcrumb",
+//             itemListElement: [
+//                 {
+//                     "@type": "ListItem",
+//                     position: 1,
+//                     name: "Home",
+//                     item: "https://www.thecollingwoodpress.com/",
+//                 },
+//                 {
+//                     "@type": "ListItem",
+//                     position: 2,
+//                     name: "Publishing",
+//                     item: "https://www.thecollingwoodpress.com/publishing/",
+//                 },
+//             ],
+//         },
+//         {
+//             "@type": "Service",
+//             "@id": "https://www.thecollingwoodpress.com/publishing/#service",
+//             name: "Book Publishing Services",
+//             alternateName: [
+//                 "Self-Publishing Services",
+//                 "Amazon Book Publishing",
+//             ],
+//             serviceType: "Book Publishing",
+//             url: "https://www.thecollingwoodpress.com/publishing/",
+//             description:
+//                 "The Collingwood Press provides book publishing services that take an author's finished manuscript from final draft to published book. Each author works with a dedicated project manager through every step: manuscript review, a publishing strategy built around the author's chosen platforms, professional formatting to industry standards for print and digital, and full setup and quality checks until the book goes live. Books are published in ebook, paperback, and hardcover formats on platforms including Amazon KDP and Barnes & Noble. The team also publishes children's picture books, turning finished illustrations into shelf-ready layouts. Authors receive all their files, full platform access, and keep complete ownership and control of their book.",
+//             provider: {
+//                 "@type": "LocalBusiness",
+//                 "@id": "https://www.thecollingwoodpress.com/#organization",
+//             },
+//             areaServed: {
+//                 "@type": "Country",
+//                 name: "United States",
+//             },
+//             audience: {
+//                 "@type": "Audience",
+//                 audienceType:
+//                     "Authors with finished manuscripts, self-publishing authors, and children's book authors",
+//             },
+//             hasOfferCatalog: {
+//                 "@type": "OfferCatalog",
+//                 name: "Book Publishing Services",
+//                 itemListElement: [
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Manuscript Review",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Publishing Platform Strategy",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Book Formatting",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Amazon KDP Publishing",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Ebook Publishing",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Paperback & Hardcover Publishing",
+//                         },
+//                     },
+//                     {
+//                         "@type": "Offer",
+//                         itemOffered: {
+//                             "@type": "Service",
+//                             name: "Children's Book Publishing",
+//                         },
+//                     },
+//                 ],
+//             },
+//         },
+//     ],
+// };
 
 // Publishing FAQ Schema
-const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: publishingFAQs.map(({ question, answer }) => ({
-        "@type": "Question",
-        name: question,
-        acceptedAnswer: {
-            "@type": "Answer",
-            text: answer,
-        },
-    })),
-};
+// const faqSchema = {
+//     "@context": "https://schema.org",
+//     "@type": "FAQPage",
+//     mainEntity: publishingFAQs.map(({ question, answer }) => ({
+//         "@type": "Question",
+//         name: question,
+//         acceptedAnswer: {
+//             "@type": "Answer",
+//             text: answer,
+//         },
+//     })),
+// };
 
 const defaultDescription = (
     <>
@@ -260,26 +261,60 @@ export default function PublishingPage() {
                 />
             </main>
 
+
             <script
-                id="publishing-page-schema"
+                id="publishing-organization-schema"
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(publishingPageSchema).replace(
-                        /</g,
-                        "\\u003c"
-                    ),
+                    __html: JSON.stringify(publishingOrganizationSchema).replace(/</g, "\\u003c"),
                 }}
             />
 
-            {/* Publishing FAQ JSON-LD Schema */}
+            <script
+                id="publishing-website-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(publishingWebsiteSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="publishing-professional-service-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(publishingProfessionalServiceSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="publishing-webpage-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(publishingWebPageSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="publishing-service-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(publishingServiceSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
+            <script
+                id="publishing-breadcrumb-schema"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(publishingBreadcrumbSchema).replace(/</g, "\\u003c"),
+                }}
+            />
+
             <script
                 id="publishing-faq-schema"
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(faqSchema).replace(
-                        /</g,
-                        "\\u003c"
-                    ),
+                    __html: JSON.stringify(publishingFaqSchema).replace(/</g, "\\u003c"),
                 }}
             />
         </>

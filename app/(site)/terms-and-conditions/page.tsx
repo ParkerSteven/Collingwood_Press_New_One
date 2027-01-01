@@ -2,7 +2,6 @@
 import Container from "@/components/ui/Container";
 import Eyebrow from "@/components/ui/Eyebrow";
 import AnimatedReveal from "@/components/ui/AnimatedReveal";
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -16,6 +15,13 @@ import {
   termsSections,
   type TermsSection,
 } from "@/lib/data";
+import {
+  termsAndConditionsOrganizationSchema,
+  termsAndConditionsWebsiteSchema,
+  termsAndConditionsProfessionalServiceSchema,
+  termsAndConditionsWebPageSchema,
+  termsAndConditionsBreadcrumbSchema
+} from "@/lib/schemas";
 
 export const metadata: Metadata = {
   alternates: {
@@ -246,6 +252,47 @@ export default function TermsAndConditionsPage() {
           </div>
         </Container>
       </main>
+
+
+      <script
+        id="terms-conditions-organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsAndConditionsOrganizationSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="terms-conditions-website-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsAndConditionsWebsiteSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="terms-conditions-professional-service-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsAndConditionsProfessionalServiceSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="terms-conditions-webpage-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsAndConditionsWebPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="terms-conditions-breadcrumb-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsAndConditionsBreadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
     </>
   );
 }

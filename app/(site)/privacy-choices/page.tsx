@@ -5,6 +5,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import PrivacyOptOutForm from "@/components/sections/PrivacyOptForm";
+import {
+  privacyChoicesOrganizationSchema,
+  privacyChoicesWebsiteSchema,
+  privacyChoicesProfessionalServiceSchema,
+  privacyChoicesWebPageSchema,
+  privacyChoicesBreadcrumbSchema
+} from "@/lib/schemas";
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.thecollingwoodpress.com/privacy-choices/' },
@@ -263,6 +270,48 @@ export default function PrivacyChoicesPage() {
           </div>
         </Container>
       </main>
+
+
+
+      <script
+        id="privacychoices-organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyChoicesOrganizationSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacychoices-website-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyChoicesWebsiteSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacychoices-professional-service-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyChoicesProfessionalServiceSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacychoices-webpage-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyChoicesWebPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="privacychoices-breadcrumb-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyChoicesBreadcrumbSchema).replace(/</g, "\\u003c"),
+        }}
+      />
     </>
   );
 }

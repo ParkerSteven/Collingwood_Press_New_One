@@ -12,7 +12,7 @@ import { faqs, stats } from "@/lib/data";
 import HomeBlogs from "@/components/sections/HomeBlogs";
 import BookCarousel from "@/components/sections/BookCovers";
 import type { Metadata } from "next";
-import { faqSchema, organizationSchema, professionalServiceSchema, webPageSchema, websiteSchema } from "@/lib/schemas";
+import { HomeFAQSchema, homeOrganizationSchema, homeProfessionalServiceSchema, HomeWebPageSchema, HomeWebsiteSchema } from "@/lib/schemas";
 export const metadata: Metadata = {
   title:
     "Trusted Book Publishing Company | The Collingwood Press",
@@ -287,7 +287,7 @@ export default function Home() {
         id="homepage-organization-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(homeOrganizationSchema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -295,7 +295,7 @@ export default function Home() {
         id="homepage-website-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(HomeWebsiteSchema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -303,7 +303,7 @@ export default function Home() {
         id="homepage-professional-service-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(professionalServiceSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(homeProfessionalServiceSchema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -311,7 +311,7 @@ export default function Home() {
         id="homepage-webpage-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(webPageSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(HomeWebPageSchema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -319,7 +319,7 @@ export default function Home() {
         id="homepage-faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(HomeFAQSchema).replace(/</g, "\\u003c"),
         }}
       />
 
