@@ -12,7 +12,7 @@ import { faqs, stats } from "@/lib/data";
 import HomeBlogs from "@/components/sections/HomeBlogs";
 import BookCarousel from "@/components/sections/BookCovers";
 import type { Metadata } from "next";
-import { homeJsonLd } from "@/lib/schemas";
+import { faqSchema, organizationSchema, professionalServiceSchema, webPageSchema, websiteSchema } from "@/lib/schemas";
 export const metadata: Metadata = {
   title:
     "Trusted Book Publishing Company | The Collingwood Press",
@@ -230,18 +230,18 @@ export const metadata: Metadata = {
 // };
 
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map(({ question, answer }) => ({
-    "@type": "Question",
-    name: question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: answer,
-    },
-  })),
-};
+// const faqSchema = {
+//   "@context": "https://schema.org",
+//   "@type": "FAQPage",
+//   mainEntity: faqs.map(({ question, answer }) => ({
+//     "@type": "Question",
+//     name: question,
+//     acceptedAnswer: {
+//       "@type": "Answer",
+//       text: answer,
+//     },
+//   })),
+// };
 
 export default function Home() {
   return (
@@ -282,13 +282,39 @@ export default function Home() {
         <HomeBlogs />
         <FinalCTA />
       </main>
+    
       <script
-        id="homepage-site-schema"
+        id="homepage-organization-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
         }}
       />
+
+      <script
+        id="homepage-website-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="homepage-professional-service-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(professionalServiceSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <script
+        id="homepage-webpage-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(webPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
       <script
         id="homepage-faq-schema"
         type="application/ld+json"
@@ -296,6 +322,7 @@ export default function Home() {
           __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
         }}
       />
+
     </>
   );
 }
